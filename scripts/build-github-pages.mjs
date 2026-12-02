@@ -42,9 +42,10 @@ function rewriteTree(directory) {
 rewriteTree(path.join(workspace, 'src'))
 rewriteTree(path.join(workspace, 'public'))
 
-// GitHub Pages serves files only; no API handlers are exported.
+// GitHub Pages serves files only; no API handlers are exported. The blog route
+// already exports its static params and renders Markdown at build time.
 fs.rmSync(path.join(workspace, 'src/app/api'), { recursive: true })
-for (const [directory, key] of [['blog/[id]', 'id'], ['write/[slug]', 'slug']]) {
+for (const [directory, key] of [['write/[slug]', 'slug']]) {
 	const relative = `src/app/${directory}`
 	fs.renameSync(path.join(workspace, relative, 'page.tsx'), path.join(workspace, relative, 'client-page.tsx'))
 	write(`${relative}/page.tsx`, `import Page from './client-page'\nexport function generateStaticParams(){return ${JSON.stringify(posts.map(post => ({ [key]: post.slug })))}}\nexport default function StaticPage(){return <Page/>}\n`)

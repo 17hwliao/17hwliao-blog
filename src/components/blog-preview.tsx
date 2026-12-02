@@ -1,15 +1,18 @@
 'use client'
 
+import { useMemo, type ReactNode } from 'react'
 import { motion } from 'motion/react'
 import { INIT_DELAY } from '@/consts'
-import { useMarkdownRender } from '@/hooks/use-markdown-render'
 import { useSize } from '@/hooks/use-size'
 import { BlogSidebar } from '@/components/blog-sidebar'
 import { useConfigStore } from '@/app/(home)/stores/config-store'
 import type { BlogSource } from '@/app/blog/types'
+import type { TocItem } from '@/lib/markdown-renderer'
+import { parseMarkdownHtml } from '@/lib/markdown-content'
 
 type BlogPreviewProps = {
-	markdown: string
+	html: string
+	toc: TocItem[]
 	title: string
 	tags: string[]
 	date: string
@@ -21,15 +24,14 @@ type BlogPreviewProps = {
 	source?: BlogSource
 }
 
-export function BlogPreview({ markdown, title, tags, date, summary, cover, slug, createdAt, contentUpdatedAt, source }: BlogPreviewProps) {
+type BlogPreviewFrameProps = Omit<BlogPreviewProps, 'html'> & {
+	content: ReactNode
+}
+
+export function BlogPreviewFrame({ content, toc, title, tags, date, summary, cover, slug, createdAt, contentUpdatedAt, source }: BlogPreviewFrameProps) {
 	const { maxSM: isMobile } = useSize()
-	const { content, toc, loading } = useMarkdownRender(markdown)
 	const { siteContent } = useConfigStore()
 	const summaryInContent = siteContent.summaryInContent ?? false
-
-	if (loading) {
-		return <div className='text-secondary flex h-full items-center justify-center text-sm'>渲染中...</div>
-	}
 
 	return (
 		<div className='article-layout'>
@@ -77,4 +79,9 @@ export function BlogPreview({ markdown, title, tags, date, summary, cover, slug,
 			)}
 		</div>
 	)
+}
+
+export function BlogPreview({ html, ...props }: BlogPreviewProps) {
+	const content = useMemo(() => parseMarkdownHtml(html), [html])
+	return <BlogPreviewFrame {...props} content={content} />
 }

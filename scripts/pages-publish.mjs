@@ -12,8 +12,12 @@ export function validatePagesOutput(output, source, expectedBasePath = pagesTarg
 	if (!posts.length || posts.length !== info.articles) throw new Error('Static article index is incomplete')
 	for (const post of posts) {
 		if (!/^[a-zA-Z0-9][a-zA-Z0-9._-]*$/.test(post.slug)) throw new Error('Invalid article slug in static output')
-		read(`blog/${post.slug}/index.html`)
-		read(`blogs/${post.slug}/config.json`)
+		const html = read(`blog/${post.slug}/index.html`)
+		const config = JSON.parse(read(`blogs/${post.slug}/config.json`))
+		const title = config.title || post.title
+		if (!title || !html.includes(title) || html.includes('>加载中...</div>') || html.includes('>渲染中...</div>')) {
+			throw new Error(`Static article was not prerendered: ${post.slug}`)
+		}
 		const markdown = read(`blogs/${post.slug}/index.md`)
 		for (const match of markdown.matchAll(/!\[[^\]]*\]\((\/[^)\s]+)\)/g)) {
 			if (match[1].startsWith('//')) throw new Error('Unexpected protocol-relative article image')
