@@ -16,6 +16,7 @@ import { MiniWireframeGlobe, ParquetWaveGrid, RippleTrailGrid, WavePatternGrid }
 import { TimeZoneBentoCard } from '@/features/bento/timezone-card'
 import { ZenbotTurntable } from '@/features/zenbot/zenbot-turntable'
 import { PixelGithubIcon, PixelHeartButton, PixelLaughIcon } from '@/features/zenbot/pixel-icons'
+import { appPath } from '@/lib/base-path'
 import styles from './home.module.css'
 
 const STACK_GROUPS = [
@@ -197,9 +198,9 @@ export default function Home() {
 									<Link href='/pictures'>日常相册</Link>
 								</li>
 								<li>
-									<Link href='/rss.xml'>
+									<a href={appPath('/rss.xml')} data-skip-loader>
 										RSS 订阅源 <Rss size={12} />
-									</Link>
+									</a>
 								</li>
 							</ul>
 						</div>

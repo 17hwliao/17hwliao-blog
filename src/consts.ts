@@ -14,6 +14,5 @@ export const GITHUB_CONFIG = {
 	OWNER: process.env.NEXT_PUBLIC_GITHUB_OWNER || githubDefaults.owner,
 	REPO: process.env.NEXT_PUBLIC_GITHUB_REPO || githubDefaults.repo,
 	BRANCH: process.env.NEXT_PUBLIC_GITHUB_BRANCH || githubDefaults.branch,
-	APP_ID: process.env.NEXT_PUBLIC_GITHUB_APP_ID || githubDefaults.appId,
-	ENCRYPT_KEY: process.env.NEXT_PUBLIC_GITHUB_ENCRYPT_KEY || 'wudishiduomejimo'
+	APP_ID: process.env.NEXT_PUBLIC_GITHUB_APP_ID || githubDefaults.appId
 } as const

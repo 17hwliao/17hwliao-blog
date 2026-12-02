@@ -32,7 +32,7 @@ export function ProjectRow({ project, index }: { project: Project; index: number
 					</Link>
 				</div>
 				{project.github && (
-					<a className='project-repo-link' href={project.github} target='_blank' rel='noreferrer'>
+					<a className='project-repo-link' href={project.github} target='_blank' rel='noopener noreferrer'>
 						{project.github.replace('https://', '')}
 						<ArrowUpRight size={13} />
 					</a>

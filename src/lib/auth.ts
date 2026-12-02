@@ -2,97 +2,49 @@ import { createInstallationToken, getInstallationId, signAppJwt } from './github
 import { GITHUB_CONFIG } from '@/consts'
 import { useAuthStore } from '@/hooks/use-auth'
 import { toast } from 'sonner'
-import { decrypt, encrypt } from './aes256-util'
 
-const GITHUB_TOKEN_CACHE_KEY = 'github_token'
-const GITHUB_PEM_CACHE_KEY = 'p_info'
+const LEGACY_STORAGE_KEYS = ['github_token', 'p_info'] as const
+let installationToken: string | null = null
 
-function getTokenFromCache(): string | null {
-	if (typeof sessionStorage === 'undefined') return null
-	try {
-		return sessionStorage.getItem(GITHUB_TOKEN_CACHE_KEY)
-	} catch {
-		return null
-	}
-}
-
-function saveTokenToCache(token: string): void {
+/**
+ * Older releases encrypted the private key with a public browser key and stored
+ * it beside the installation token. Neither value may remain in web storage.
+ */
+export function clearLegacyCredentialStorage(): void {
 	if (typeof sessionStorage === 'undefined') return
-	try {
-		sessionStorage.setItem(GITHUB_TOKEN_CACHE_KEY, token)
-	} catch (error) {
-		console.error('Failed to save token to cache:', error)
-	}
-}
 
-function clearTokenCache(): void {
-	if (typeof sessionStorage === 'undefined') return
-	try {
-		sessionStorage.removeItem(GITHUB_TOKEN_CACHE_KEY)
-	} catch (error) {
-		console.error('Failed to clear token cache:', error)
-	}
-}
-
-export async function getPemFromCache(): Promise<string | null> {
-	if (typeof sessionStorage === 'undefined') return null
-	try {
-		// 解密缓存中的 pem
-		const encryptedPem = sessionStorage.getItem(GITHUB_PEM_CACHE_KEY)
-		if (!encryptedPem) return null
-		return await decrypt(encryptedPem, GITHUB_CONFIG.ENCRYPT_KEY)
-	} catch {
-		return null
-	}
-}
-
-export async function savePemToCache(pem: string): Promise<void> {
-	if (typeof sessionStorage === 'undefined') return
-	try {
-		// 加密 pem 后存储
-		const encryptedPem = await encrypt(pem, GITHUB_CONFIG.ENCRYPT_KEY)
-		sessionStorage.setItem(GITHUB_PEM_CACHE_KEY, encryptedPem)
-	} catch (error) {
-		console.error('Failed to save pem to cache:', error)
-	}
-}
-
-function clearPemCache(): void {
-	if (typeof sessionStorage === 'undefined') return
-	try {
-		sessionStorage.removeItem(GITHUB_PEM_CACHE_KEY)
-	} catch (error) {
-		console.error('Failed to clear pem cache:', error)
+	for (const key of LEGACY_STORAGE_KEYS) {
+		try {
+			sessionStorage.removeItem(key)
+		} catch {
+			// Storage can be unavailable in hardened or private browser modes.
+		}
 	}
 }
 
 export function clearAllAuthCache(): void {
-	clearTokenCache()
-	clearPemCache()
+	installationToken = null
+	clearLegacyCredentialStorage()
 }
 
-export async function hasAuth(): Promise<boolean> {
-	return !!getTokenFromCache() || !!(await getPemFromCache())
+export function hasAuth(): boolean {
+	return Boolean(installationToken || useAuthStore.getState().privateKey)
 }
 
 /**
- * 统一的认证 Token 获取
- * 自动处理缓存、签发等逻辑
- * @returns GitHub Installation Token
+ * Returns a short-lived GitHub App installation token. The token lives only in
+ * this module's memory so a reload always requires the selected key again.
  */
 export async function getAuthToken(): Promise<string> {
 	if (!GITHUB_CONFIG.OWNER || !GITHUB_CONFIG.REPO || !GITHUB_CONFIG.APP_ID) {
-		throw new Error('请先配置自己的 GitHub 仓库和 GitHub App，再保存到远程。')
+		throw new Error('请先配置 GitHub 仓库和 GitHub App，再保存到远程。')
 	}
 
-	// 1. 先尝试从缓存获取 token
-	const cachedToken = getTokenFromCache()
-	if (cachedToken) {
-		toast.info('使用缓存的令牌...')
-		return cachedToken
+	if (installationToken) {
+		toast.info('正在复用当前会话的临时授权...')
+		return installationToken
 	}
 
-	// 2. 获取私钥（从缓存）
 	const privateKey = useAuthStore.getState().privateKey
 	if (!privateKey) {
 		throw new Error('需要先设置私钥。请使用 useAuth().setPrivateKey()')
@@ -107,7 +59,9 @@ export async function getAuthToken(): Promise<string> {
 	toast.info('正在创建安装令牌...')
 	const token = await createInstallationToken(jwt, installationId)
 
-	saveTokenToCache(token)
-
-	return token
+	installationToken = token
+	return installationToken
 }
+
+// Purge credentials left by earlier releases as soon as the client module loads.
+clearLegacyCredentialStorage()

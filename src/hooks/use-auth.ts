@@ -1,6 +1,5 @@
 import { create } from 'zustand'
-import { clearAllAuthCache, getAuthToken as getToken, hasAuth as checkAuth, getPemFromCache, savePemToCache } from '@/lib/auth'
-import { useConfigStore } from '@/app/(home)/stores/config-store'
+import { clearAllAuthCache, getAuthToken as getToken, hasAuth as checkAuth } from '@/lib/auth'
 import { signAppJwt } from '@/lib/github-client'
 import { toast } from 'sonner'
 
@@ -41,10 +40,6 @@ export const useAuthStore = create<AuthStore>((set, get) => ({
 		// A newly selected key must not reuse the previous App's token.
 		clearAllAuthCache()
 		set({ isAuth: true, privateKey: key })
-		const { siteContent } = useConfigStore.getState()
-		if (siteContent?.isCachePem) {
-			await savePemToCache(key)
-		}
 	},
 
 	importPrivateKey: async file => {
@@ -78,12 +73,12 @@ export const useAuthStore = create<AuthStore>((set, get) => ({
 	},
 
 	clearAuth: () => {
-		clearAllAuthCache()
 		set({ isAuth: false, privateKey: null, keyStatus: { phase: 'idle' } })
+		clearAllAuthCache()
 	},
 
-	refreshAuthState: async () => {
-		set({ isAuth: await checkAuth() })
+	refreshAuthState: () => {
+		set({ isAuth: checkAuth() })
 	},
 
 	getAuthToken: async () => {
@@ -105,15 +100,3 @@ export const useAuthStore = create<AuthStore>((set, get) => ({
 		}
 	}
 }))
-
-getPemFromCache().then((key) => {
-	if (key) {
-		useAuthStore.setState({ privateKey: key })
-	}
-})
-
-checkAuth().then((isAuth) => {
-	if (isAuth) {
-		useAuthStore.setState({ isAuth })
-	}
-})

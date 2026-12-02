@@ -350,3 +350,69 @@ test('album persistence returns uploaded paths for subsequent saves', async () =
 	assert.deepEqual(saved[0].images, ['/images/pictures/photo.png'])
 	await assert.rejects(pushPictures({ pictures: [picture] }), /缺少上传文件/)
 })
+
+test('GitHub credentials stay in module memory and legacy web storage is purged', async () => {
+	const values = new Map([
+		['github_token', 'legacy-token'],
+		['p_info', 'legacy-private-key']
+	])
+	let writes = 0
+	let tokenCreations = 0
+	global.sessionStorage = {
+		getItem: key => values.get(key) ?? null,
+		setItem: (key, value) => {
+			writes++
+			values.set(key, value)
+		},
+		removeItem: key => values.delete(key)
+	}
+	const auth = loadSource({
+		'./github-client': {
+			signAppJwt: () => 'signed-jwt',
+			getInstallationId: async () => 7,
+			createInstallationToken: async () => `token-${++tokenCreations}`
+		},
+		'@/consts': { GITHUB_CONFIG: { OWNER: 'owner', REPO: 'repo', APP_ID: '1' } },
+		'@/hooks/use-auth': { useAuthStore: { getState: () => ({ privateKey: 'private-key' }) } },
+		sonner: { toast: silentToast }
+	})('src/lib/auth.ts')
+
+	try {
+		assert.deepEqual([...values.keys()], [])
+		assert.equal(writes, 0)
+		assert.equal(auth.hasAuth(), true)
+		assert.equal(await auth.getAuthToken(), 'token-1')
+		assert.equal(await auth.getAuthToken(), 'token-1')
+		assert.equal(tokenCreations, 1)
+		assert.equal(writes, 0)
+
+		auth.clearAllAuthCache()
+		assert.equal(await auth.getAuthToken(), 'token-2')
+		assert.equal(writes, 0)
+	} finally {
+		delete global.sessionStorage
+	}
+})
+
+test('like requests only accept confirmed, valid counts and report rate limits', async () => {
+	const { submitLike, LikeRequestError } = loadSource()('src/lib/like-client.ts')
+	const requested = []
+	const respond = (body, status = 200) => async url => {
+		requested.push(url)
+		return new Response(JSON.stringify(body), { status, headers: { 'content-type': 'application/json' } })
+	}
+
+	assert.equal(await submitLike('https://likes.test', 'go/gmp', respond({ count: 4 })), 4)
+	assert.equal(requested[0], 'https://likes.test?slug=go%2Fgmp')
+	for (const [response, message] of [
+		[respond({ error: 'unavailable' }, 503), /稍后重试/],
+		[respond({ reason: 'rate_limited' }), /已经点过赞/],
+		[respond({ count: '4' }), /无效数据/],
+		[respond({}), /无效数据/]
+	]) {
+		await assert.rejects(
+			submitLike('https://likes.test', 'go/gmp', response),
+			cause => cause instanceof LikeRequestError && message.test(cause.message)
+		)
+	}
+})

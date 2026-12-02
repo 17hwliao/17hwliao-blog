@@ -1042,9 +1042,20 @@
 		margin-top: 8px;
 	}
 }
+@media (max-width: 760px) {
+	/* Reference layouts hide the logo at this breakpoint, so the copy must own
+	   the full row before the evidence preview moves beneath it. */
+	.project-row:has(.project-row-preview) {
+		grid-template-columns: minmax(0, 1fr);
+	}
+	.project-row:has(.project-row-preview) .project-row-copy,
+	.project-row-preview {
+		grid-column: 1;
+	}
+}
 @media (max-width: 520px) {
 	.project-row:has(.project-row-preview) {
-		grid-template-columns: 54px minmax(0, 1fr);
+		grid-template-columns: minmax(0, 1fr);
 		gap: 16px;
 		padding: 28px 0;
 	}

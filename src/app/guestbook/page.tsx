@@ -141,7 +141,7 @@ export default function GuestbookPage() {
 					<p>逛到这里不妨打个招呼、聊聊项目想法，或者点亮卡片上的像素红心。本地便签保存在你的浏览器中；如需长期公开交流，也欢迎通过 GitHub 或邮件联系我。</p>
 				</div>
 				<div className='guestbook-hero-links'>
-					<a href='https://github.com/17hwliao/17hwliao-blog/issues' target='_blank' rel='noreferrer' className='guestbook-ext-btn'>
+					<a href='https://github.com/17hwliao/17hwliao-blog/issues' target='_blank' rel='noopener noreferrer' className='guestbook-ext-btn'>
 						GitHub 留言 <ArrowUpRight size={14} />
 					</a>
 					<a href='mailto:shiqihaowuliao@qq.com' className='guestbook-ext-btn'>
@@ -153,7 +153,11 @@ export default function GuestbookPage() {
 			<section data-ui-surface='panel' className='bento-card guestbook-composer' aria-label='写下新便签'>
 				<form className='guestbook-form' onSubmit={handleSubmit}>
 					<div className='guestbook-form-row'>
+						<label htmlFor='guestbook-author' className='guestbook-label'>
+							你的称呼（选填）
+						</label>
 						<input
+							id='guestbook-author'
 							type='text'
 							className='guestbook-input'
 							placeholder='你的称呼（选填）'
@@ -162,15 +166,22 @@ export default function GuestbookPage() {
 							onChange={e => setAuthor(e.target.value)}
 						/>
 					</div>
+					<label htmlFor='guestbook-message' className='guestbook-label'>
+						留言内容
+					</label>
 					<textarea
+						id='guestbook-message'
 						className='guestbook-textarea'
 						placeholder='写下一句招呼、读后感或给 Zenbot 的留言（最多 280 字）…'
+						aria-describedby='guestbook-hint'
 						maxLength={280}
 						value={message}
 						onChange={e => setMessage(e.target.value)}
 					/>
 					<div className='guestbook-submit-row'>
-						<span className='guestbook-hint'>贴出后将立即展示在下方 Bento 便签墙（支持随时点赞互动）</span>
+						<span id='guestbook-hint' className='guestbook-hint'>
+							贴出后将立即展示在下方 Bento 便签墙（支持随时点赞互动）
+						</span>
 						<button type='submit' className='guestbook-submit' disabled={!message.trim()}>
 							<MessageSquarePlus size={15} />
 							<span>贴上便签</span>

@@ -79,6 +79,12 @@
 	align-items: center;
 }
 
+.guestbook-label {
+	font-size: 12px;
+	font-weight: 600;
+	color: var(--color-secondary);
+}
+
 .guestbook-input,
 .guestbook-textarea {
 	border: 1px solid var(--color-border);
@@ -148,6 +154,67 @@
 @media (max-width: 780px) {
 	.guestbook-grid {
 		grid-template-columns: 1fr;
+	}
+}
+
+@media (max-width: 560px) {
+	.guestbook-page {
+		padding: 18px 0 42px;
+		gap: 16px;
+	}
+
+	.guestbook-hero,
+	.guestbook-composer {
+		padding: 18px 16px;
+	}
+
+	.guestbook-hero-links {
+		width: 100%;
+	}
+
+	.guestbook-ext-btn,
+	.guestbook-submit {
+		min-height: 44px;
+	}
+
+	.guestbook-input,
+	.guestbook-textarea {
+		min-height: 44px;
+		font-size: 16px;
+	}
+
+	.guestbook-textarea {
+		min-height: 112px;
+	}
+
+	.guestbook-form-row,
+	.guestbook-submit-row {
+		align-items: stretch;
+	}
+
+	.guestbook-form-row,
+	.guestbook-input,
+	.guestbook-hint {
+		width: 100%;
+	}
+
+	.guestbook-submit {
+		justify-content: center;
+		width: 100%;
+	}
+
+	.guestbook-grid {
+		gap: 12px;
+	}
+
+	.guestbook-entry {
+		padding: 17px 16px;
+	}
+
+	.guestbook-like {
+		min-width: 48px;
+		min-height: 44px;
+		justify-content: center;
 	}
 }
 

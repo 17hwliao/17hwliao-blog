@@ -868,6 +868,16 @@
 	.project-row h2 {
 		font-size: 23px;
 	}
+	.project-row h2 a,
+	.project-row-bottom .text-link,
+	.project-repo-link {
+		display: inline-flex;
+		align-items: center;
+		min-height: 44px;
+	}
+	.project-row h2 {
+		margin-block: 2px;
+	}
 	.project-positioning,
 	.project-description {
 		font-size: 12px;
@@ -875,11 +885,12 @@
 	.project-row-bottom {
 		align-items: flex-start;
 		flex-direction: column;
-		gap: 14px;
-		margin-top: 18px;
+		gap: 4px;
+		margin-top: 10px;
 	}
 	.project-repo-link {
 		font-size: 10px;
+		margin-top: 0;
 	}
 	.project-edit-grid {
 		grid-template-columns: minmax(0, 1fr);
