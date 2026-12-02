@@ -11,25 +11,17 @@ import { CARD_HOVER, play } from '@/lib/sound'
 import { BUTTON_FRAME } from '@/lib/reference-button-frame'
 import { GithubStarHint } from './github-star-hint'
 import { appPath } from '@/lib/base-path'
+import { referenceBackTarget } from '@/lib/reference-back'
 
 export function navigateWithTransition(href: string) {
 	window.dispatchEvent(new CustomEvent('bento:navigate', { detail: href }))
-}
-
-function backTarget(path: string) {
-	if (path.startsWith('/blog/')) return '/blog'
-	if (path.startsWith('/projects/')) return '/projects'
-	if (path.startsWith('/pictures/')) return '/pictures'
-	if (path.startsWith('/write/')) return '/blog'
-	if (['/image-toolbox', '/svgs', '/clock'].includes(path)) return '/share'
-	return '/'
 }
 
 export function ReferenceBackLink() {
 	const path = usePathname()
 	return (
 		<span className='btn-shell btn-shell--flat reference-back' style={BUTTON_FRAME as CSSProperties}>
-			<Link href={backTarget(path)} className='btn--ns btn-chrome'>
+			<Link href={referenceBackTarget(path)} className='btn--ns btn-chrome'>
 				Back
 			</Link>
 		</span>
