@@ -17,6 +17,8 @@ export type PageGuide = {
 	choices: GuideChoice[]
 }
 
+const visibleArticleCount = articleIndex.filter(post => !('hidden' in post && post.hidden)).length
+
 const contact: GuideChoice = {
 	id: 'contact',
 	label: '怎么联系博主？',
@@ -31,7 +33,7 @@ const contact: GuideChoice = {
 const guides: Record<string, PageGuide> = {
 	home: {
 		title: '你好，我是 Zenbot',
-		greeting: '嗨！我是小站的袖珍向导 Zenbot，这里记着博主的项目、224 篇笔记与日常。想先逛哪一块？',
+		greeting: `嗨！我是小站的袖珍向导 Zenbot，这里记着博主的项目、${visibleArticleCount} 篇笔记与日常。想先逛哪一块？`,
 		choices: [
 			{
 				id: 'owner',
@@ -86,7 +88,7 @@ const guides: Record<string, PageGuide> = {
 	},
 	blog: {
 		title: '翻翻文章',
-		greeting: '这里是一篇篇攒下来的学习记录（共 224 篇）。想找个主题，还是随便翻翻？',
+		greeting: `这里是一篇篇攒下来的学习记录（共 ${visibleArticleCount} 篇）。想找个主题，还是随便翻翻？`,
 		choices: [
 			{
 				id: 'find',

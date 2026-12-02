@@ -5,7 +5,7 @@ import { ArrowUpRight, Mail, MessageSquareHeart, Rss, UserRound } from 'lucide-r
 import { useEffect, useRef, useState } from 'react'
 import { useConfigStore } from './stores/config-store'
 import { useBlogIndex } from '@/hooks/use-blog-index'
-import { articleHref } from '@/features/discovery/catalog'
+import { articleHref, articles } from '@/features/discovery/catalog'
 import { ContributionWidget } from '@/features/github/contribution-widget'
 import { projectShowcases } from '@/content/project-showcases'
 import { authorAvatar } from '@/config/brand-assets'
@@ -50,7 +50,7 @@ export default function Home() {
 	const appearance = useAppearance()
 	const { items } = useBlogIndex()
 	const latestPost = items[0]
-	const totalArticles = items.length || 224
+	const totalArticles = items.length || articles.length
 	const github = siteContent.socialButtons.find(button => button.id === 'github' && button.value.trim())
 	const email = siteContent.socialButtons.find(button => button.type === 'email' && button.value.trim())
 	const gridRef = useRef<HTMLDivElement>(null)
