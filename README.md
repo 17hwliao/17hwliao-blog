@@ -16,7 +16,7 @@
 
 静态版沿用当前 Bento 页面、文章、散落相册、人物与主题交互，使用根路径，无需 `/17hwliao-blog/` 前缀。文章和编辑页均预生成；GitHub 保存仍需要使用自己的凭据。贡献表使用构建快照，日期范围显示在表中；网络不可用时，仅允许复用最近七天内通过校验的真实缓存，不生成虚构贡献。静态站没有 `/api` 服务，服务端功能使用正式站点。
 
-构建仅复制 Git 已跟踪的公开素材，不包含本地忽略的第三方模型。使用下方同步命令发布到独立静态仓库，保留 `.nojekyll`；不要上传 `.env`、私钥、源码构建目录或 `node_modules`。源码继续保留在本仓库 `main`。发布目标集中配置在 `scripts/pages-config.mjs`，静态仓库 README 模板位于 `scripts/pages-repository.README.md`。原 `gh-pages` 仅保留旧地址跳转入口。
+构建仅复制 Git 已跟踪的公开素材，不包含本地忽略的第三方模型。使用下方同步命令发布到独立静态仓库，保留 `.nojekyll`；不要上传 `.env`、私钥、源码构建目录或 `node_modules`。源码继续保留在本仓库 `main`。发布目标集中配置在 `scripts/pages-config.mjs`，静态仓库 README 模板位于 `scripts/pages-repository.README.md`。
 
 ## 内容与界面
 
