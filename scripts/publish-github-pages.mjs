@@ -3,6 +3,7 @@ import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { execFileSync } from 'node:child_process'
 import { validatePagesOutput, writePagesTree } from './pages-publish.mjs'
+import { pagesTarget } from './pages-config.mjs'
 
 const root = fileURLToPath(new URL('../', import.meta.url))
 const previewRoot = path.join(root, '.local-preview')
@@ -17,10 +18,16 @@ function main() {
 	const source = git('rev-parse', 'HEAD')
 	const remoteMain = git('ls-remote', 'origin', 'refs/heads/main').split(/\s/)[0]
 	if (source !== remoteMain) throw new Error('Push the source commit to origin/main before syncing Pages')
-	git('fetch', '--no-tags', 'origin', 'gh-pages')
-	const parent = git('rev-parse', 'FETCH_HEAD')
-	const prior = JSON.parse(git('show', `${parent}:build-info.json`))
-	if (prior.source === source) {
+	const targetHead = git('ls-remote', pagesTarget.remote, `refs/heads/${pagesTarget.branch}`).split(/\s/)[0]
+	let parent = null
+	let prior = null
+	if (targetHead) {
+		git('fetch', '--no-tags', pagesTarget.remote, pagesTarget.branch)
+		parent = git('rev-parse', 'FETCH_HEAD')
+		// An existing target must be our managed static site, not unrelated source files.
+		prior = JSON.parse(git('show', `${parent}:build-info.json`))
+	}
+	if (prior?.source === source && prior.basePath === pagesTarget.basePath) {
 		console.log(`GitHub Pages already matches ${source}; no build or commit needed.`)
 		return
 	}
@@ -32,15 +39,15 @@ function main() {
 	if (git('status', '--porcelain') || git('rev-parse', 'HEAD') !== source) throw new Error('Source changed during build; publication stopped')
 	const scratch = fs.mkdtempSync(path.join(previewRoot, 'pages-publish-'))
 	const tree = writePagesTree(root, result.output, path.join(scratch, 'index'))
-	const commit = git('commit-tree', tree, '-p', parent, '-m', `Publish static blog from ${source.slice(0, 7)} (${info.articles} articles)`)
-	const receipt = { source, parent, commit, articles: info.articles, output: result.output, pushed: false }
+	const commit = git('commit-tree', tree, ...(parent ? ['-p', parent] : []), '-m', `Publish static blog from ${source.slice(0, 7)} (${info.articles} articles)`)
+	const receipt = { source, parent, commit, repository: pagesTarget.repository, branch: pagesTarget.branch, articles: info.articles, output: result.output, pushed: false }
 	const receiptFile = path.join(previewRoot, 'pages-publication.json')
 	fs.writeFileSync(receiptFile, JSON.stringify(receipt, null, 2))
 	// An ordinary fast-forward push rejects concurrent updates; never overwrite them.
-	git('push', 'origin', `${commit}:refs/heads/gh-pages`)
+	git('push', pagesTarget.remote, `${commit}:refs/heads/${pagesTarget.branch}`)
 	receipt.pushed = true
 	fs.writeFileSync(receiptFile, JSON.stringify(receipt, null, 2))
-	console.log(JSON.stringify({ ...receipt, url: 'https://17hwliao.github.io/17hwliao-blog/' }, null, 2))
+	console.log(JSON.stringify({ ...receipt, url: pagesTarget.siteUrl + '/' }, null, 2))
 }
 
 try { main() } catch (error) { console.error(error.message); process.exitCode = 1 }

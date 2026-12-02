@@ -42,6 +42,7 @@ test('Pages asset prefix keeps routes, external URLs and already prefixed paths 
 	const actual = prefixPublicAssets(source, '/17hwliao-blog', roots)
 	assert.equal(actual, `href='/stw' src='/17hwliao-blog/stw/world.json' url(/17hwliao-blog/images/a.png) src="/17hwliao-blog/favicon.png?v=2" https://example.com/images/a.png '/17hwliao-blog/images/a.png' href='/blog/a'`)
 	assert.equal(prefixPublicAssets(actual, '/17hwliao-blog', roots), actual)
+	assert.equal(prefixPublicAssets(source, '', roots), source)
 })
 
 test('Pages redirect escapes its target in both navigation and fallback link', async () => {
@@ -90,18 +91,24 @@ test('Pages publication rejects stale output, missing article pages and missing 
 		fs.writeFileSync(filename, text)
 	}
 	try {
-		write('build-info.json', JSON.stringify({ source: 'intended', basePath: '/17hwliao-blog', articles: 1 }))
+		write('build-info.json', JSON.stringify({ source: 'intended', basePath: '', articles: 1 }))
 		write('index.html', '<h1>Blog</h1>')
 		write('.nojekyll', '')
 		write('blogs/index.json', JSON.stringify([{ slug: 'new-article' }]))
 		write('blogs/new-article/config.json', '{}')
-		write('blogs/new-article/index.md', '![diagram](/17hwliao-blog/blogs/new-article/images/01.png)')
+		write('blogs/new-article/index.md', '![diagram](/blogs/new-article/images/01.png?v=1)')
 		assert.throws(() => validatePagesOutput(temp, 'other'), /source commit/)
+		assert.throws(() => validatePagesOutput(temp, 'intended', '/17hwliao-blog'), /base path/)
 		assert.throws(() => validatePagesOutput(temp, 'intended'), /ENOENT/)
 		write('blog/new-article/index.html', '<h1>New article</h1>')
 		assert.throws(() => validatePagesOutput(temp, 'intended'), /Missing static article image/)
 		write('blogs/new-article/images/01.png', 'image')
 		assert.equal(validatePagesOutput(temp, 'intended').articles, 1)
+		write('blogs/new-article/index.md', '![diagram](//example.com/image.png)')
+		assert.throws(() => validatePagesOutput(temp, 'intended'), /protocol-relative/)
+		write('build-info.json', JSON.stringify({ source: 'intended', basePath: '/17hwliao-blog', articles: 1 }))
+		write('blogs/new-article/index.md', '![diagram](/17hwliao-blog/blogs/new-article/images/01.png)')
+		assert.equal(validatePagesOutput(temp, 'intended', '/17hwliao-blog').articles, 1)
 	} finally {
 		if (path.dirname(path.resolve(temp)) !== path.resolve(os.tmpdir()) || !path.basename(temp).startsWith('pages-output-test-')) throw Error('Unexpected fixture path')
 		fs.rmSync(temp, { recursive: true, force: true })

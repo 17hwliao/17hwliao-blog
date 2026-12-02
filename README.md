@@ -8,15 +8,15 @@
 
 正式站点：[17hwliao.vercel.app](https://17hwliao.vercel.app/)。
 
-静态站点：[GitHub Pages](https://17hwliao.github.io/17hwliao-blog/)，由 `gh-pages` 分支发布。
+静态站点：[17hwliao.github.io](https://17hwliao.github.io/)，由独立发布仓库 [17hwliao/17hwliao.github.io](https://github.com/17hwliao/17hwliao.github.io) 的 `main` 分支提供。
 
 ### GitHub Pages 静态构建
 
 使用 Node.js 22.18 或更新版本运行 `npm run build:pages`。脚本在被 Git 忽略的 `.local-preview` 目录内单独构建，不改变当前 Next.js 开发服务。实际输出位置记录在 `.local-preview/pages-output.json`。
 
-静态版沿用当前 Bento 页面、文章、散落相册、人物与主题交互，并适配 `/17hwliao-blog/` 子路径。文章和编辑页均预生成；GitHub 保存仍需要使用自己的凭据。贡献表使用构建快照，日期范围显示在表中；网络不可用时，仅允许复用最近七天内通过校验的真实缓存，不生成虚构贡献。静态站没有 `/api` 服务，服务端功能使用正式站点。
+静态版沿用当前 Bento 页面、文章、散落相册、人物与主题交互，使用根路径，无需 `/17hwliao-blog/` 前缀。文章和编辑页均预生成；GitHub 保存仍需要使用自己的凭据。贡献表使用构建快照，日期范围显示在表中；网络不可用时，仅允许复用最近七天内通过校验的真实缓存，不生成虚构贡献。静态站没有 `/api` 服务，服务端功能使用正式站点。
 
-构建仅复制 Git 已跟踪的公开素材，不包含本地忽略的第三方模型。将输出目录的内容发布到现有 `gh-pages` 分支根目录，保留 `.nojekyll`；不要上传 `.env`、私钥、源码构建目录或 `node_modules`。源码继续保留在 `main`。
+构建仅复制 Git 已跟踪的公开素材，不包含本地忽略的第三方模型。使用下方同步命令发布到独立静态仓库，保留 `.nojekyll`；不要上传 `.env`、私钥、源码构建目录或 `node_modules`。源码继续保留在本仓库 `main`。发布目标集中配置在 `scripts/pages-config.mjs`，静态仓库 README 模板位于 `scripts/pages-repository.README.md`。原 `gh-pages` 仅保留旧地址跳转入口。
 
 ## 内容与界面
 
@@ -82,9 +82,9 @@ pnpm build
 npm run publish:pages
 ```
 
-命令会在隔离目录导出完整静态站，检查文章页面和本地配图，再向已有 `gh-pages` 分支追加一次提交。源代码工作区不会切换分支。相同源提交已同步时会直接跳过；构建失败或远端分支同时发生更新时停止发布，不强制覆盖。
+命令会在隔离目录导出完整静态站，检查文章页面和本地配图，再向 `17hwliao/17hwliao.github.io` 的 `main` 分支追加一次提交。源代码工作区不会切换分支。相同源提交已同步时会直接跳过；构建失败或远端分支同时发生更新时停止发布，不强制覆盖。
 
-静态站地址：[17hwliao.github.io/17hwliao-blog](https://17hwliao.github.io/17hwliao-blog/)。该命令按需运行，不会在每次推送 `main` 时自动执行。
+静态站地址：[17hwliao.github.io](https://17hwliao.github.io/)。后续文章发布沿用“源码推送后运行此命令”的同步流程；该命令按需运行，不会在每次推送 `main` 时自动执行。
 
 ### GitHub 保存与站点地址
 

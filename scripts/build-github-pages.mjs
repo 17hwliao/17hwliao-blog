@@ -4,10 +4,10 @@ import { fileURLToPath } from 'node:url'
 import { spawnSync } from 'node:child_process'
 import { copyTrackedPublic, prefixPublicAssets, redirectDocument } from './pages-paths.mjs'
 import { parseContributions, contributionSource } from '../src/features/github/contributions.ts'
+import { pagesTarget } from './pages-config.mjs'
 
 const root = fileURLToPath(new URL('../', import.meta.url))
-const basePath = '/17hwliao-blog'
-const siteUrl = `https://17hwliao.github.io${basePath}`
+const { basePath, siteUrl } = pagesTarget
 const previewRoot = path.join(root, '.local-preview')
 fs.mkdirSync(previewRoot, { recursive: true })
 const workspace = fs.mkdtempSync(path.join(previewRoot, 'pages-build-'))
@@ -108,7 +108,7 @@ flattenSegments(output)
 // Cover URLs already carry the base path; RSS prepends the configured origin.
 for (const name of ['rss.xml', 'sitemap.xml']) {
 	const filename = path.join(output, name)
-	if (fs.existsSync(filename)) fs.writeFileSync(filename, fs.readFileSync(filename, 'utf8').replaceAll(`${basePath}${basePath}/`, `${basePath}/`))
+	if (basePath && fs.existsSync(filename)) fs.writeFileSync(filename, fs.readFileSync(filename, 'utf8').replaceAll(`${basePath}${basePath}/`, `${basePath}/`))
 }
 for (const [relative, target] of [['assistant', `${basePath}/?chat=1`], ['pictures/stories', `${basePath}/pictures/`], ['zh', `${basePath}/`], ['en', `${basePath}/`]]) {
 	fs.mkdirSync(path.join(output, relative), { recursive: true })
@@ -119,5 +119,7 @@ fs.writeFileSync(path.join(output, 'build-info.json'), JSON.stringify({ source: 
 fs.copyFileSync(path.join(root, 'LICENSE'), path.join(output, 'LICENSE'))
 fs.copyFileSync(path.join(root, 'NOTICE'), path.join(output, 'NOTICE'))
 fs.cpSync(path.join(root, 'LICENSES'), path.join(output, 'LICENSES'), { recursive: true })
+fs.copyFileSync(path.join(root, 'scripts/pages-repository.README.md'), path.join(output, 'README.md'))
+fs.writeFileSync(path.join(output, '.gitattributes'), '* -text\n')
 fs.writeFileSync(path.join(previewRoot, 'pages-output.json'), JSON.stringify({ workspace, output, basePath, articles: posts.length }, null, 2))
 console.log(JSON.stringify({ output, basePath, articles: posts.length }, null, 2))
