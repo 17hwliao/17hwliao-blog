@@ -54,10 +54,10 @@ export const ZENBOT_RIG_MOTION_SPECS = Object.freeze({
     segments: Object.freeze({ windup: [0, 0.16], peak: [0.16, 0.58], tail: [0.58, 1.2] }),
   }),
   hop: Object.freeze({
-    seconds: 0.9,
+    seconds: 1.05,
     loop: false,
     gesture: false,
-    segments: Object.freeze({ windup: [0, 0.12], peak: [0.12, 0.42], tail: [0.42, 0.9] }),
+    segments: Object.freeze({ windup: [0, 0.14], peak: [0.14, 0.52], tail: [0.52, 1.05] }),
   }),
   look: Object.freeze({
     seconds: 2.7,
@@ -412,15 +412,15 @@ function applyStand(target, elapsed) {
 }
 
 function applyJump(target, elapsed, hop = false) {
-  const seconds = hop ? 0.9 : 1.2;
+  const seconds = hop ? 1.05 : 1.2;
   const p = clamp(elapsed / seconds, 0, 1);
-  const crouchEnd = hop ? 0.12 : 0.16;
+  const crouchEnd = hop ? 0.14 : 0.16;
   const airStart = crouchEnd;
-  const airEnd = hop ? 0.42 : 0.58;
+  const airEnd = hop ? 0.52 : 0.58;
   const crouch = smoothstep(0, crouchEnd * 0.75, p) * (1 - smoothstep(airStart, airStart + 0.065, p));
   const air = Math.sin(Math.PI * clamp((p - airStart) / (airEnd - airStart), 0, 1));
   const land = bell(clamp((p - airEnd) / 0.2, 0, 1)) * (1 - smoothstep(0.82, 1, p));
-  const height = hop ? 15 : 34;
+  const height = hop ? 24 : 34;
   const armLift = hop ? 26 : 52;
 
   addDeformer(target, 'body', {

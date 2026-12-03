@@ -7,18 +7,19 @@ const { resolveZenbotRigMotion, evaluateZenbotRig } = load('src/features/zenbot/
 const { chooseZenbotMotion } = load('src/features/zenbot/runtime/figures/zenbot.js')
 
 test('companion hop enters the actual source crouch contract and plays wind-up, air and landing', () => {
-	for (const elapsed of [0, 0.08, 0.3, 0.7]) {
+	for (const elapsed of [0, 0.09, 0.34, 0.78]) {
 		const frame = companionAction('hop', elapsed)
 		assert.equal(chooseZenbotMotion(frame), 'hop')
 		assert.equal(resolveZenbotRigMotion(frame).id, 'hop')
 		assert.equal(frame.modeT, elapsed)
 	}
-	const crouch = evaluateZenbotRig(companionAction('hop', 0.08), 40)
-	const air = evaluateZenbotRig(companionAction('hop', 0.3), 40)
-	const land = evaluateZenbotRig(companionAction('hop', 0.7), 40)
+	const crouch = evaluateZenbotRig(companionAction('hop', 0.09), 40)
+	const air = evaluateZenbotRig(companionAction('hop', 0.34), 40)
+	const land = evaluateZenbotRig(companionAction('hop', 0.78), 40)
 	assert.notDeepEqual(crouch.deformers.body, air.deformers.body)
 	assert.notDeepEqual(air.deformers.body, land.deformers.body)
-	assert.equal(companionAction('hop', 0.9), null)
+	assert.notEqual(companionAction('hop', 0.95), null)
+	assert.equal(companionAction('hop', 1.05), null)
 })
 
 test('one-shot base motions and gestures use independent clocks and source durations', () => {

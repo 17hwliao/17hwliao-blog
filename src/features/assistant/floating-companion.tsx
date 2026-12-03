@@ -32,7 +32,7 @@ function mapGuideMotion(motion?: ZenbotGuideMotion): { gesture: RoamClip; face: 
 		case 'spin':
 			return { gesture: 'spin', face: 'excited', duration: 0.8 }
 		case 'hop':
-			return { gesture: 'hop', face: 'excited', duration: 0.9 }
+			return { gesture: 'hop', face: 'excited', duration: 1.05 }
 		case 'dance':
 			return { gesture: 'dance', face: 'happy', duration: 3.4 }
 		case 'happyNod':

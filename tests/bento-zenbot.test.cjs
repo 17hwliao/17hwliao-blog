@@ -108,6 +108,7 @@ test('Zenbot pageGuide maps routes including home, guestbook, articles and proje
 	assert.ok(pageGuide('/').choices.length >= 4)
 	assert.equal(pageGuide('/guestbook').title, '欢迎来留言板')
 	assert.equal(pageGuide('/blog/go-gc-tricolor-marking').title, '陪你读一会儿')
+	assert.equal(pageGuide('/blog').choices.find(choice => choice.id === 'topics').links[0].href, '/blog#archive-directory')
 	assert.equal(pageGuide('/projects/agentmesh').title, '聊聊 AgentMesh')
 	assert.match(pageGuide('/projects/zenix').choices.find(c => c.id === 'zenbot').text, /Zenbot/)
 	assert.equal(resolvePageContext('/guestbook?x=1'), null)

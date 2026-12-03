@@ -22,6 +22,8 @@ import { CategoryModal } from './components/category-modal'
 
 type DisplayMode = 'day' | 'week' | 'month' | 'year' | 'category'
 
+const ARCHIVE_DIRECTORY_ID = 'archive-directory'
+
 export default function BlogPage() {
 	const { items, loading, error, retry } = useBlogIndex()
 	const { categories: categoriesFromServer, loading: categoriesLoading, error: categoriesError, retry: retryCategories } = useCategories()
@@ -32,6 +34,7 @@ export default function BlogPage() {
 	const enableCategories = siteContent.enableCategories ?? false
 
 	const keyInputRef = useRef<HTMLInputElement>(null)
+	const archiveDirectoryRef = useRef<HTMLDivElement>(null)
 	const [editMode, setEditMode] = useState(false)
 	const [editOriginalItems, setEditOriginalItems] = useState<BlogIndexItem[]>([])
 	const [editOriginalCategories, setEditOriginalCategories] = useState<string[]>([])
@@ -45,6 +48,47 @@ export default function BlogPage() {
 	const [newCategory, setNewCategory] = useState('')
 
 	const { cancelCoverPreview, onCoverLinkMouseEnter, hoverCoverPreview, mousePosition } = useBlogCoverHover(editMode)
+
+	const revealTopicDirectory = useCallback(() => {
+		if (enableCategories) setDisplayMode('category')
+		cancelCoverPreview()
+
+		requestAnimationFrame(() => {
+			requestAnimationFrame(() => {
+				const directory = archiveDirectoryRef.current
+				directory?.focus({ preventScroll: true })
+				directory?.scrollIntoView({ block: 'start', behavior: 'auto' })
+			})
+		})
+	}, [cancelCoverPreview, enableCategories])
+
+	useEffect(() => {
+		const hash = `#${ARCHIVE_DIRECTORY_ID}`
+		const revealFromHash = () => {
+			if (window.location.hash === hash) revealTopicDirectory()
+		}
+		const revealFromClick = (event: MouseEvent) => {
+			const link = event.target instanceof Element ? event.target.closest<HTMLAnchorElement>('a[href]') : null
+			if (!link) return
+			const target = new URL(link.href, window.location.href)
+			if (
+				target.origin === window.location.origin &&
+				target.pathname === window.location.pathname &&
+				target.search === window.location.search &&
+				target.hash === hash
+			) {
+				revealTopicDirectory()
+			}
+		}
+
+		revealFromHash()
+		window.addEventListener('hashchange', revealFromHash)
+		document.addEventListener('click', revealFromClick, true)
+		return () => {
+			window.removeEventListener('hashchange', revealFromHash)
+			document.removeEventListener('click', revealFromClick, true)
+		}
+	}, [revealTopicDirectory])
 
 	useEffect(() => {
 		if (!editMode) {
@@ -428,7 +472,7 @@ export default function BlogPage() {
 					</div>
 				)}
 
-				<div className='archive-browser'>
+				<div id={ARCHIVE_DIRECTORY_ID} ref={archiveDirectoryRef} className='archive-browser' tabIndex={-1}>
 					{!editMode && groupKeys.length > 1 && (
 						<nav className='archive-directory' aria-label='文章分组目录'>
 							<p className='archive-directory-title'>

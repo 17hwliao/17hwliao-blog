@@ -100,7 +100,7 @@ const guides: Record<string, PageGuide> = {
 				id: 'topics',
 				label: '我想按技术主题看看',
 				text: '文章归档可以按分类展开，搜索支持按标题、标签和关键词查找。',
-				links: [{ href: '/blog', label: '按主题看笔记' }],
+				links: [{ href: '/blog#archive-directory', label: '按主题看笔记' }],
 				motion: 'wave'
 			},
 			{

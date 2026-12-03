@@ -26,7 +26,7 @@ export { ZENBOT_RIG_ERROR_CODES, ZenbotRigError, isZenbotRigError, chooseZenbotR
 export const ZENBOT_RIG_MOTION_SECONDS = Object.freeze({
   stand: 1.2,
   jump: 1.2,
-  hop: 0.9,
+  hop: 1.05,
   look: 2.7,
   turn: 0.4,
   nod: 0.8,
