@@ -145,6 +145,12 @@ export default function BlogPage() {
 			{} as Record<string, { items: BlogIndexItem[]; label: string }>
 		)
 
+		if (displayMode === 'category') {
+			for (const category of categoryList) {
+				grouped[category] ||= { items: [], label: category }
+			}
+		}
+
 		const keys = Object.keys(grouped).sort((a, b) => {
 			if (displayMode === 'category') {
 				const categoryOrder = new Map(categoryList.map((c, index) => [c, index]))
@@ -544,6 +550,7 @@ export default function BlogPage() {
 											</button>
 										</h2>
 										{editMode &&
+											group.items.length > 0 &&
 											(() => {
 												const groupAllSelected = group.items.every(item => selectedSlugs.has(item.slug))
 												return (
@@ -563,6 +570,9 @@ export default function BlogPage() {
 											})()}
 									</div>
 									<div id={contentId} hidden={!expanded} className='archive-group-articles'>
+										{expanded && group.items.length === 0 && (
+											<p className='archive-topic-empty'>这个分块正在整理，第一篇文章发布后会出现在这里。</p>
+										)}
 										{expanded &&
 											group.items.map(it => {
 												const isSelected = selectedSlugs.has(it.slug)

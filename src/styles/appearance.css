@@ -560,6 +560,13 @@ html[data-theme='dark'] .prose a {
 	display: grid;
 	padding: 0 16px;
 }
+.archive-topic-empty {
+	margin: 0;
+	padding: 17px 4px 20px;
+	color: var(--color-secondary);
+	font-size: 13px;
+	line-height: 1.65;
+}
 .archive-article {
 	display: flex;
 	align-items: flex-start;

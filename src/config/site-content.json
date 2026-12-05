@@ -1,7 +1,7 @@
 {
 	"meta": {
 		"title": "17hwliao",
-		"description": "我学过 Go 和 Java，现在在学习 Agent 相关知识，也在做后端项目。\n这里记录我学过什么、做过什么，以及一路上的尝试和复盘。",
+		"description": "我学过 Go 和 Java，现在在学习 Agent 相关知识，也在做后端项目。\n云原生分块已经开好，接下来会整理容器、Kubernetes、可观测性与部署链路。\n这里记录我学过什么、做过什么，以及一路上的尝试和复盘。",
 		"username": "17hwliao"
 	},
 	"theme": {

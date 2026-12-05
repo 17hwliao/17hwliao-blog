@@ -52,7 +52,7 @@ const guides: Record<string, PageGuide> = {
 			{
 				id: 'learning',
 				label: '最近在学什么？',
-				text: '最近在深入 Agent 工程，把工具调用、检索、安全审计与袖珍桌宠（也就是我 Zenbot！）接进工作流；文章归档里收着 Go、Java 和数据库笔记。',
+				text: '最近在深入 Agent 工程，把工具调用、检索、安全审计与袖珍桌宠（也就是我 Zenbot！）接进工作流；文章归档里收着 Go、Java 和数据库笔记，还新开了云原生分块，准备整理容器、Kubernetes、可观测性与部署链路。',
 				links: [{ href: '/blog', label: '翻翻学习记录' }],
 				motion: 'hop'
 			},
@@ -88,7 +88,7 @@ const guides: Record<string, PageGuide> = {
 	},
 	blog: {
 		title: '翻翻文章',
-		greeting: `这里是一篇篇攒下来的学习记录（共 ${visibleArticleCount} 篇）。想找个主题，还是随便翻翻？`,
+		greeting: `这里是一篇篇攒下来的学习记录（共 ${visibleArticleCount} 篇），也刚开好了“云原生”分块。想找个主题，还是随便翻翻？`,
 		choices: [
 			{
 				id: 'find',
@@ -99,9 +99,16 @@ const guides: Record<string, PageGuide> = {
 			{
 				id: 'topics',
 				label: '我想按技术主题看看',
-				text: '文章归档可以按分类展开，搜索支持按标题、标签和关键词查找。',
+				text: '文章归档可以按 JAVA、Goland、云原生和 Music 分类展开，搜索支持按标题、标签和关键词查找。',
 				links: [{ href: '/blog#archive-directory', label: '按主题看笔记' }],
 				motion: 'wave'
+			},
+			{
+				id: 'cloud-native',
+				label: '云原生分块会收什么？',
+				text: '“云原生”分块专门收容器、Kubernetes、服务网格、可观测性、持续交付和部署运维这些实践。第一篇内容正在整理，发布后会同时出现在动态站和静态站。',
+				links: [{ href: '/blog#archive-directory', label: '打开云原生分类' }],
+				motion: 'happyNod'
 			},
 			{
 				id: 'practice',
@@ -211,7 +218,7 @@ const guides: Record<string, PageGuide> = {
 			{
 				id: 'skills',
 				label: '他学过哪些东西？',
-				text: '博主学过 Go 和 Java，目前在学习 Agent 相关知识，也在项目里尝试数据库、工具调用和工作流。'
+				text: '博主学过 Go 和 Java，目前在学习 Agent 相关知识，也在项目里尝试数据库、工具调用和工作流；云端方向新开了云原生分块，会继续整理容器、Kubernetes、可观测性与部署实践。'
 			},
 			{
 				id: 'projects',

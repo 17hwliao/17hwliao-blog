@@ -19,7 +19,7 @@
 
 ## 当前内容
 
-接收时源码工作区包含 226 篇文章，分类为 `Goland` 127 篇、`JAVA` 98 篇、`Music` 1 篇。这个统计随内容变化，以 `public/blogs/index.json` 为准：
+接收时源码工作区包含 226 篇文章，分类为 `Goland` 127 篇、`JAVA` 98 篇、`Music` 1 篇；2026-12-05 另开设 `云原生` 分类，等待第一篇文章接入。这个统计随内容变化，以 `public/blogs/index.json` 和 `public/blogs/categories.json` 为准：
 
 ```powershell
 $posts = Get-Content -Raw -Encoding UTF8 public/blogs/index.json | ConvertFrom-Json
@@ -71,7 +71,7 @@ public/blogs/
 - `title`、`date`、`tags`、`summary` 是正常阅读和归档需要的字段。
 - `date` 使用可解析的 ISO 时间；列表按它降序排列，同日再按 `slug` 排序。
 - `createdAt`、`updatedAt`、`contentUpdatedAt`、`firstPublishedAt`、`publishedAt` 用于区分创建、元数据更新、正文更新、首次发布和最近发布；导入来源有真实时间时保留原值。
-- `category` 使用 `categories.json` 中已有的值。新增分类要同时更新该文件，并检查归档页。
+- `category` 使用 `categories.json` 中已有的值。新增分类要同时更新该文件，并检查归档页；当前可选值为 `JAVA`、`Goland`、`云原生` 和 `Music`。
 - `cover` 使用根路径。仅控制封面，不等同于正文图片。
 - `hidden: true` 只从公开发现入口过滤，不构成隐私保护。内容一旦进入公开仓库仍可被获取。
 - `source` 只用于记录玉雀 Lakebook 等迁移来源，普通新文章不需要填写。
