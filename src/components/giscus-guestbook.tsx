@@ -79,6 +79,17 @@ export function GiscusGuestbook() {
 			if (!payload) return
 
 			if (payload.error) {
+				if (/discussion not found/i.test(payload.error)) {
+					frame ??= host.querySelector<HTMLIFrameElement>('iframe.giscus-frame')
+					if (frame) {
+						if (timeout) {
+							clearTimeout(timeout)
+							timeout = null
+						}
+						setState(current => (current.metadata ? current : { status: 'ready', metadata: null, message: null }))
+						return
+					}
+				}
 				const notInstalled = /not installed/i.test(payload.error)
 				fail(notInstalled ? '仓库还没有安装 giscus App，安装后重新载入即可启用留言和点赞。' : '留言集暂时无法连接 GitHub，请稍后重新载入。')
 				return
