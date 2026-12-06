@@ -26,7 +26,7 @@ test('guestbook connects the verified giscus destination with reactions and meta
 	assert.match(component, /totalCommentCount \+ state\.metadata\.totalReplyCount/)
 	assert.match(component, /reactionCount/)
 	assert.match(component, /discussion not found/i)
-	assert.match(component, /current\.metadata \? current : \{ status: 'ready', metadata: null/)
+	assert.match(component, /if \(\/discussion not found\/i\.test\(payload\.error\)\) \{\s*return/s)
 })
 
 test('guestbook distinguishes loading, failure, retry and shared counts', () => {
