@@ -2,6 +2,11 @@ import type { ProjectShowcase, ProjectShot } from './project-showcases'
 import { projectJourneyAdditions } from './project-capture-journeys'
 
 const picture = (name: string) => `/images/projects/showcase/${name}.png`
+const zamapRepo = 'https://github.com/17hwliao/zamap/tree/362addbaa34857214a7aa1256893e81f010b1f30'
+const zenbotRepo = 'https://github.com/17hwliao/zebot/tree/786ee1ef583d57e8613343dc27097d363c8e40f0'
+const aihelpRepo = 'https://github.com/202-TM/ai_help_chat/tree/b3e785177eff7af668596f11a3b581c8a735f0b3'
+const zelifeRepo = 'https://github.com/17hwliao/zelife/tree/6fc9dd7c0eff2a8ce79460cf82987721d516d83e'
+const skillRepo = 'https://github.com/17hwliao/stage-pilot/tree/5cc8dc4007dd7329a469d520252c83ba0424cd47'
 const sql = 'https://github.com/17hwliao/sql-sentinel/tree/9c5807796663ac1a8d77c3b1d80108db60f88e38'
 const mesh = 'https://github.com/17hwliao/AgentMesh/tree/3742edac014fbf32c6daeff027e35218d93a9185'
 const music = 'https://github.com/17hwliao/Zenix'
@@ -27,6 +32,339 @@ function shot(
 }
 
 const baseShowcases: Record<string, ProjectShowcase> = {
+	zamap: {
+		type: 'product',
+		headline: '用一个纯 Go 单文件，把本机所有 AI-Agent 收拢到同一控制面。',
+		intro:
+			'开发者本机往往同时装有 Claude Code、Codex、OpenCode、Cursor 等多个 Agent 工具，配置分散、协议不互通、切换模型容易踩坑。Zamap 在零外部服务依赖（无 MySQL、Redis、Node.js、Docker、CGO）的前提下，用不可变 Snapshot 路由、四协议互转、103+ Agent 无损局部改写、隐私脱敏与内置 MCP，把本机模型入口与共享资产收进一个可验证的单文件工作台。',
+		summary: '纯 Go 单文件本机 AI-Agent 统一网关与控制面工作台，整合四协议互转、103+ Agent 接入、11 种路由策略、隐私脱敏与内置 MCP。',
+		work: '这里记录我的 Zamap 单机控制面与数据面实现：以 SQLite + AES-256-GCM 管配置，热路径只读不可变 Snapshot，自带 CLI、8 面板 ANSI TUI 与 12 页黑红 Neon Web 工作台。下方截图来自本机编译运行的实际单文件二进制。',
+		technologies: [
+			{ name: 'Go 1.26 · 不可变 Snapshot', purpose: '纯 Go 零 CGO 编译单文件；控制面写 SQLite 并原子切换 Snapshot，数据面热路径无锁只读。' },
+			{ name: '四协议网关 · 103+ Agent 适配', purpose: '支持 OpenAI Chat / Responses / Anthropic Messages / Gemini 双向转换，以及 JSONC/TOML/YAML/.env 无损改写与 Drift 检测。' },
+			{ name: 'AES-256-GCM · Built-in MCP', purpose: '本地加密凭据与 .zmb 归档备份；fail-closed 隐私脱敏跨 SSE 还原；POST /mcp 挂载 7 项联网搜索、抓取、媒体与共享记忆工具。' }
+		],
+		advantages: [
+			{
+				title: '控制面与数据面严格隔离',
+				benefit: '配置变更与推理转发解耦，既保证本机安全边界，又避免热路径锁竞争。',
+				mechanism: '管理面强制绑定 127.0.0.1 loopback 并校验 Origin/CSRF，变更写入 SQLite 后原子编译不可变 Snapshot 交由数据面只读。',
+				evidence: '总览面板直接呈现网关状态、配置健康、不可变快照代次与本地接入入口。',
+				shot: 'overview'
+			},
+			{
+				title: '103+ Agent 无损接入与回滚',
+				benefit: '切换模型与路由时保留原配置文件注释与未托管字段，不再手工改崩配置。',
+				mechanism: '针对 JSONC/TOML/YAML/.env 实现局部改写、备份账本、Drift 漂移检测、Profiles 一键切换与 Disconnect 还原。',
+				evidence: 'Agents 面板集中展示本机已发现客户端、支持等级、连接状态与备份回滚入口。',
+				shot: 'agents'
+			},
+			{
+				title: 'fail-closed 隐私脱敏与共享资产',
+				benefit: '敏感信息在发出前受控替换并在流式返回中还原，同时跨工具复用指令、MCP 与技能。',
+				mechanism: '隐私脱敏采用 fail-closed 语义（异常绝不静默明文透传），配合 Library 四类资产与内置 7 工具 MCP 统一管理。',
+				evidence: '脱敏面板完整保留启用状态、mask/warn/block 策略、敏感类别与自定义词配置。',
+				shot: 'privacy'
+			}
+		],
+		shots: [
+			shot(
+				'overview',
+				'zamap-working-overview',
+				'单机控制面总览与快照状态',
+				'展示数据面 loopback 地址、网关就绪状态、配置健康检查、不可变快照代次与三步接入引导。',
+				zamapRepo,
+				'实际本地运行 · 12 页内嵌 Web 工作台',
+				'编译纯 Go 单文件 zamap.exe，以临时数据目录启动 serve 并打开 127.0.0.1 管理台。',
+				'工作台自动建立本机会话并呈现快照代次、客户端 Key 与配置健康状态。',
+				'纯 Go 单文件 Zamap 在本机临时数据目录运行，管理台绑定 127.0.0.1 loopback，使用本地模拟 Provider 配置，不调用真实付费模型 API。'
+			),
+			shot(
+				'agents',
+				'zamap-working-agents',
+				'103+ Agent 客户端接入与漂移管理',
+				'集中扫描本机 AI-Agent 客户端，提供连接预览、局部无损改写、Drift 漂移检测与备份回滚入口。',
+				zamapRepo,
+				'实际本地运行 · 12 页内嵌 Web 工作台',
+				'在左侧导航切入 Agents 面板，查看本机客户端发现与连接状态。',
+				'展示多客户端适配状态、Profiles 切换与安全断开还原能力，不会静默覆盖原有配置。',
+				'纯 Go 单文件 Zamap 在本机临时数据目录运行，管理台绑定 127.0.0.1 loopback，未对宿主真实 Agent 配置执行写入。'
+			),
+			shot(
+				'privacy',
+				'zamap-working-privacy',
+				'隐私脱敏规则与 fail-closed 防护',
+				'配置 email / phone / api_key 类别与自定义脱敏词，支持 mask / warn / block 模式与跨 SSE 还原。',
+				zamapRepo,
+				'实际本地运行 · 12 页内嵌 Web 工作台',
+				'通过 CSRF 校验后的管理 API 启用脱敏规则，切入脱敏视图核对状态。',
+				'界面准确呈现已启用的 mask 策略、命中类别与自定义脱敏词，异常时拒绝静默明文透传。',
+				'纯 Go 单文件 Zamap 在本机临时数据目录运行，脱敏规则保存在临时 SQLite 目录，不涉及真实外部请求。'
+			)
+		]
+	},
+	zenbot: {
+		type: 'product',
+		headline: '以桌面人物为入口，把本地 AI 对话、动作与陪伴收进一只袖珍桌宠。',
+		intro:
+			'Zenbot 不试图做成重型多 Agent 控制台，而是聚焦桌面上的最小陪伴闭环：19 分件 WebGL 骨骼动画、7 套配色原位热切换、随人物贴边展开的 352×488 DIP 袖珍聊天弹窗，以及用户自管 API Key 的多协议图文对话与纯本地会话记忆。',
+		summary: '单机袖珍 Electron AI 桌宠：19 分件 WebGL Rig + 19 表情 + 15 可用动作 + 7 套配色热切换，支持多协议本地 API 图文对话与单屏低开销常驻。',
+		work: '这里记录我的 Zenbot 桌宠工程实现：形象层与状态机解耦，主进程经 Electron safeStorage 加密保存 Key，渲染层以 19 分件 WebGL Rig 与校准坐姿图稳定 60 FPS 常驻（同款角色也已内嵌到本博客底部漫步）。',
+		technologies: [
+			{ name: 'Electron · Node.js 22+', purpose: '单屏落点锁定、显示器热插拔/缩放/旋转坐标补偿、托盘常驻与 safeStorage 本地 Key 加密。' },
+			{ name: 'WebGL Rig · 19 分件 + 7 配色', purpose: '19 分件（含校准坐姿图）+ 19 表情 + 15 可用动作，schemes × outfits 双轴皮肤原位热切换，失败自动回退精灵。' },
+			{ name: 'Multi-Provider · 本地记忆', purpose: '内置 12 个服务商预设（OpenAI 兼容 / Anthropic / Gemini / Ollama 等），增量 DOM 流式、多图输入、pet_action 动作队列与按项目隔离记忆。' }
+		],
+		advantages: [
+			{
+				title: '19 分件 Rig 与 7 套配色热切换',
+				benefit: '人物动画自然连贯，切换配色与独立坐姿无闪烁，彻底告别静态贴图僵硬感。',
+				mechanism: '19 分件含校准坐姿图（sit-full.png）与 19 表情，支持极光蓝/绯红 Neon/赤陶/紫韵/玫红橙/暗夜纯黑/银白热切换，已清理有缺陷的 dizzy/sleep/dance 动作。',
+				evidence: '合成像素对照图核对原图与 19 分件 WebGL Rig 的还原精度，确保分件组装无错位。',
+				shot: 'compose'
+			},
+			{
+				title: '19 套独立表情与透明边缘校验',
+				benefit: '对话状态与人物情绪即时联动，在任意桌面壁纸上边缘干净无白边。',
+				mechanism: 'AI 可通过 pet_action 工具或指令标记触发 15 个可用动作与 19 个表情，美术资产经过脚本化透明通道与边缘抗锯齿检查。',
+				evidence: '表情总览图展示 19 套独立脸部贴图的一致比例与对齐锚点。',
+				shot: 'expressions'
+			},
+			{
+				title: '步态防穿模与单屏 60 FPS 常驻',
+				benefit: '行走、停驻与长发跟随自然流畅，高刷屏与多屏切换下依然低开销不跑飞。',
+				mechanism: '独立步态相位约束与长发锚定算法防止穿模，单屏锁定 + 热插拔坐标夹紧配合 60 FPS 节流，195/195 自动化测试全绿。',
+				evidence: '步态周期验证图记录行走全周期的身体重心、腿部摆动与落地对齐。',
+				shot: 'gait'
+			}
+		],
+		shots: [
+			shot(
+				'compose',
+				'zenbot-working-compose',
+				'19 分件 Rig 与原图合成对照',
+				'左为基准原图、中为 19 分件 WebGL Rig 实机组装、右为 4x 像素差异图，核验拆件与骨骼锚点精度。',
+				zenbotRepo,
+				'仓库实机校验 · Rig 美术与合成对照',
+				'运行 scripts/check-zenbot-rig-art.py 生成基准原图与 19 分件 Rig 合成差异报告。',
+				'19 分件（含校准坐姿图）组装轮廓与原图高度一致，差异集中在极细微边缘。',
+				'来自 Zenbot 仓库提交 786ee1e 的实机资产校验产物，不包含第三方付费 API 联调内容。'
+			),
+			shot(
+				'expressions',
+				'zenbot-working-expressions',
+				'19 套独立表情总览',
+				'集中核对 neutral、happy、wink、love、shy、excited 等 19 套表情的五官比例与头部锚点对齐。',
+				zenbotRepo,
+				'仓库实机校验 · 表情资产总览',
+				'生成 19 套表情贴图的总览对照图并执行自动化清单一致性检查。',
+				'全部 19 套表情在切换与眨眼融合时保持头部位置与线稿风格一致。',
+				'来自 Zenbot 仓库提交 786ee1e 的本地 Rig 资产验收图。'
+			),
+			shot(
+				'gait',
+				'zenbot-working-gait',
+				'步态周期与落地稳定度验证',
+				'逐帧展示行走周期中双腿摆动、身体起伏与脚底落地线对齐，验证防穿模约束。',
+				zenbotRepo,
+				'仓库实机校验 · 步态周期采样',
+				'对 WebGL Rig 行走周期进行多相位采样并导出连续帧校验图。',
+				'步态循环平滑连续，脚底稳定贴合基线且无腿部穿模或抖动。',
+				'来自 Zenbot 仓库提交 786ee1e 的本地步态回归验证图。'
+			)
+		]
+	},
+	'ai-help-chat': {
+		type: 'product',
+		headline: '只读你显式选中的那一段对话，给出候选，永远把发送权留给你。',
+		intro:
+			'AI Help Chat（星音）v0.1.0 是面向 QQ / 微信的 Windows + Android 双端本地隐私优先 AI 聊天回复助手（贡献者：17hwliao、WRw5w、codex，GPL-3.0）。只读取用户显式选中的单一会话与日期范围，生成多种人格与风格的 3 条候选回复供确认，绝不自动发送任何消息。',
+		summary: '面向 QQ / 微信的 Windows + Android 双端本地隐私优先 AI 聊天回复助手 v0.1.0，支持 PC UIA 语义填入、Android 独立通知归并与局域网 AES-GCM 历史直连。',
+		work: '这里记录 ai_help_chat v0.1.0 正式版的双端实现与隐私边界：Windows 端以 Python 3.10 + PySide6 黑红 Neon 置顶浮层、独立子进程 UIA 语义填入与局域网 AES-GCM 会话共享为核心；Android 端为 Java + WebView + SQLite + NotificationListenerService + Android Keystore 独立原生应用（versionCode 4）。',
+		technologies: [
+			{ name: 'Python 3.10 · PySide6 · UIA', purpose: 'Windows x64 黑红 Neon 置顶浮层、独立子进程 Windows UI Automation 控件语义定位填入，以及 PyInstaller + Inno Setup 7 安装/便携双分发包。' },
+			{ name: 'Android 原生 · Keystore · NLS', purpose: '独立 Android 9+ 应用（Java + WebView + SQLite + NotificationListenerService + 原生 HTTPS），不依赖电脑网页壳，支持通知会话归并与上下文回填。' },
+			{ name: 'OpenAI / Anthropic · AES-GCM 脱敏', purpose: '双协议兼容与多服务商预设，单会话白名单与日期隔离、局域网 AES-GCM 加密直连不传 Key、发送前敏感信息脱敏，永不自动发送。' }
+		],
+		advantages: [
+			{
+				title: '严格隐私红线，绝不自动代发',
+				benefit: '只读取显式选中的单会话与日期范围，发送前脱敏、密钥本地加密且永远由用户手动确认发送。',
+				mechanism: 'API Key 本地加密存储且局域网共享不传 Key；PC 端支持独立子进程 UIA 语义填入（已在 QQ NT 独立窗跑通，微信 4.x 安全中止并提示手动粘贴）。',
+				evidence: '首次启动操作指引明确呈现密钥写入范围、不碰转账/红包与手动确认发送边界。',
+				shot: 'onboarding'
+			},
+			{
+				title: '8 种会话人格与关系设定隔离',
+				benefit: '不同联系人与群聊保持各自口吻与关系背景，切换会话不串味，还能按需抽样概括关系。',
+				mechanism: '单次统一三路场景分流引擎配合 8 种会话级独立人格，默认关闭自动扣费生成，支持“AI 概括关系”与在线编辑设定。',
+				evidence: '主界面对象设定面板集中展示当前会话专属人格、关系背景与日期范围拉取控制。',
+				shot: 'persona'
+			},
+			{
+				title: '透明运行过程与双端历史增量闭环',
+				benefit: '每一步拉取、建模与归档状态清晰可排查，且不记录聊天正文、图片内容或 API Key。',
+				mechanism: 'PC 端提供脱敏运行过程日志；Android 端支持通知会话归并、上下文回填，以及一键局域网 AES-GCM 载入电脑历史并在非免打扰后自动增量续写。',
+				evidence: '运行过程面板实时记录启动、目录载入、按范围读取与 3 条候选生成，并支持一键复制诊断。',
+				shot: 'activity'
+			}
+		],
+		shots: [
+			shot(
+				'onboarding',
+				'aihelp-working-onboarding',
+				'首次启动操作指引与本地密钥保存',
+				'五步操作指引覆盖密钥保存、关系设定与手动发送边界；Key 仅存本地加密存储，不进入配置或日志。',
+				aihelpRepo,
+				'v0.1.0 实机界面 · PySide6 黑红 Neon 浮层',
+				'启动 ai_help_chat PC 端进入首次配置向导第 2 步。',
+				'界面清晰展示本地 Key 保存边界与 OpenAI / Anthropic 兼容接入说明。',
+				'来自 ai_help_chat v0.1.0（b3e7851）实机 PySide6 界面截图装裱，仅含示例占位文本，不含真实密钥或个人聊天记录。'
+			),
+			shot(
+				'persona',
+				'aihelp-working-persona',
+				'会话级对话人格与关系背景面板',
+				'在主界面为选中的单一会话配置 8 种人格、关系与口吻，支持起止日期拉取与“AI 概括关系”。',
+				aihelpRepo,
+				'v0.1.0 实机界面 · PySide6 黑红 Neon 浮层',
+				'在主界面选择示例会话并展开“对象设定”编辑面板。',
+				'每个会话独立保存对话人格与关系背景，且默认关闭自动调 API 保护额度。',
+				'来自 ai_help_chat v0.1.0（b3e7851）实机 PySide6 界面截图装裱，使用示例会话“张导师 · QQ 私聊”，不含真实聊天正文。'
+			),
+			shot(
+				'activity',
+				'aihelp-working-activity',
+				'脱敏运行过程与诊断日志面板',
+				'实时追踪会话列表载入、按日期拉取、模型请求与归档进程状态；明确不记录正文、图片与密钥。',
+				aihelpRepo,
+				'v0.1.0 实机界面 · PySide6 黑红 Neon 浮层',
+				'点击标题栏“运行过程”展开实时步骤与诊断复制面板。',
+				'每一步状态、数量与异常原因透明可见，便于排查而不泄露隐私正文。',
+				'来自 ai_help_chat v0.1.0（b3e7851）实机 PySide6 界面截图装裱，展示示例会话步骤流，不含真实个人消息。'
+			)
+		]
+	},
+	zelife: {
+		type: 'product',
+		headline: '把每日待办、个人资金、硬件加密密码本与睡眠节律，收进一部柔和的本地优先 Android 应用。',
+		intro:
+			'zelife（v0.1.0，GPL-3.0-only）采用原生 Kotlin 2.0.21 + Jetpack Compose + Material 3 与 Apple 柔和极简 Bento Grid 视觉体系，不强迫上传云端：聚合精准到分钟的原生提醒、事务化多账户记账与智能财报、AndroidKeyStore AES-256-GCM 硬件加密密码本、睡眠节律以及端侧离线中文语音 AI 路由。',
+		summary: '柔和极简的本地优先 Android 个人生活管理应用，整合 Bento 总览、精确闹钟提醒、多账户智能财报、硬件加密密码本与端侧离线中文语音识别。',
+		work: '这里记录我的 zelife v0.1.0 原生 Android 工程实现：覆盖 SQLite 事务模型、AlarmManager.setAlarmClock() 息屏唤醒提醒、.zelife.json 防篡改财报、AndroidKeyStore 密码本与 Sherpa-ONNX 端侧离线中文语音识别；JVM 单测 17/17 通过、lintVitalRelease 0 errors，并已完成本机签名 Release APK 验签与真机实测（0 崩溃）。',
+		technologies: [
+			{ name: 'Kotlin 2.0 · Jetpack Compose · M3', purpose: 'Apple 柔和极简 Bento Grid 视觉体系，支持浅色/深色/跟随系统三态切换与一键金额隐私打码（¥ ****）。' },
+			{ name: 'SQLite · AndroidKeyStore · AlarmManager', purpose: '多账户事务化记账与 .zelife.json（SHA-256 校验）财报导入导出；AES-256-GCM 逐条随机 IV 加密密码本、生物识别解锁与 30 秒剪贴板清空；setAlarmClock() 精确息屏唤醒提醒。' },
+			{ name: 'Sherpa-ONNX · 端侧离线中文语音 + AI 路由', purpose: '内置 paraformer-zh-small int8 端侧离线语音直录直转与中文口语数字归一化（高频指令 0ms 本地直出），复杂长句支持 DeepSeek / OpenAI 兼容 API 兜底并经预览确认后入库。' }
+		],
+		advantages: [
+			{
+				title: '五大生活模块收进柔和 Bento 总览',
+				benefit: '一屏查看下一条精准提醒、本月花销预算、昨晚睡眠、加密密码本状态与今日待办，支持一键隐私打码。',
+				mechanism: '基于 Jetpack Compose + Coroutines/StateFlow 响应式聚合本地 SQLite 数据，支持浅色/深色/跟随系统主题，减少工具压迫感。',
+				evidence: '软件视觉封面直观呈现暖奶油柔和底色、弥散晕染与圆角几何 Z 轨道微仪表盘的设计语言。',
+				shot: 'cover'
+			},
+			{
+				title: '硬件级隐私加密与原生精确闹钟',
+				benefit: '密码本与资金数据留在本地且防云端泄露，重要待办精确到分钟息屏唤醒不错过。',
+				mechanism: 'AndroidKeyStore AES-256-GCM 逐条随机 IV 加密 + BiometricPrompt 解锁 + 切后台自动上锁 + 30 秒清空剪贴板 + allowBackup=false；AlarmManager.setAlarmClock() 配合重启自动恢复。',
+				evidence: '暗色仓库封面横幅完整标注精确提醒、资金管理、Keystore AES-256 密码本与睡眠语音路由核心架构。',
+				shot: 'banner-dark'
+			},
+			{
+				title: '端侧离线中文语音 + AI 智能财报闭环',
+				benefit: '日常口语记账与设提醒本地 0ms 直出不耗额度，微信/支付宝 CSV 与自由文本也能智能导入并补全缺项。',
+				mechanism: 'Sherpa-ONNX 端侧离线识别 + 中文口语数字归一化引擎处理高频指令，复杂句与财报导入支持 DeepSeek / OpenAI 兼容 API 兜底；导出 .zelife.json 附带 SHA-256 防篡改校验。',
+				evidence: '仓库视觉横幅与 README 完整记录 5 大模块与 17/17 JVM 单测、真机零崩溃验证边界。',
+				shot: 'banner-dark'
+			}
+		],
+		shots: [
+			shot(
+				'cover',
+				'zelife-working-cover',
+				'zelife 软件视觉封面',
+				'暖奶油柔和底色、淡青/淡紫/雾霾蓝弥散晕染与圆角几何 Z 轨道微仪表盘，呈现无压迫感的个人生活节律入口。',
+				zelifeRepo,
+				'仓库官方视觉资产 · v0.1.0（6fc9dd7）',
+				'从 zelife 仓库 assets/zelife-cover.png 引入原始 1376×768 软件视觉封面。',
+				'完整保留 Apple 柔和极简视觉质感与几何 Z 轨道徽标设计。',
+				'来自 zelife 仓库提交 6fc9dd7 的官方视觉封面资产；真机 UI 渲染与系统锁屏闹钟唤醒已在物理 Android 设备实测验证。'
+			),
+			shot(
+				'banner-dark',
+				'zelife-working-banner-dark',
+				'暗色 Neon 仓库总览横幅',
+				'以暗色黑红 Neon Bento 风格总览精确提醒、资金管理、Keystore AES-256 加密密码本与睡眠/语音路由模块。',
+				zelifeRepo,
+				'仓库官方矢量资产 · v0.1.0（6fc9dd7）',
+				'将 zelife 仓库 assets/github-cover-dark.svg 无损矢量渲染为 1280×640 PNG。',
+				'清晰展示 v0.1.0 本地优先 Android 定位与核心功能模块卡片。',
+				'来自 zelife 仓库提交 6fc9dd7 的官方双主题矢量横幅资产，不替代物理 Android 真机截屏。'
+			)
+		]
+	},
+	skill: {
+		type: 'product',
+		headline: '把阶段推进、轻量审查、前端规范与多 Agent 派发，沉淀为跨宿主按需加载的 Skill 工程体系。',
+		intro:
+			'Skill 是一套轻量、模块化、零第三方外部依赖（仅 PowerShell + Python 标准库）的个人 AI Agent 技能套件，已完成 Codex、Claude Code 与 Antigravity 三端装配与状态隔离。整个体系统一收拢 stage-pilot（v1.3.2）、light-code-review / zeview（v2.3.0）、frontend-core（v1.0.0）& personal-frontend（v2.1.1）与 spec-and-dispatch 编排闭环。',
+		summary: '跨 Codex / Claude Code / Antigravity / Orca 的个人 AI Agent Skill 工程体系，统一整合阶段推进、分级审查、前端规范与规划派发闭环。',
+		work: '这里统一收拢我的个人 AI Agent Skill 工程套件：涵盖 stage-pilot（59 项单测）、zeview（5 态 GitHub 发现对账）、Zyntax（工程与黑红 Neon 视觉解耦）与 spec-and-dispatch（主控规划 + Orca 执行派发 + 双侧垃圾回收），均遵循渐进式披露与单一权威状态源原则。',
+		technologies: [
+			{ name: 'stage-pilot v1.3.2 · zeview v2.3.0', purpose: '被动跟随多步骤阶段推进（内置保存/恢复/交接、柔性 Stop、59 项单测），搭配普通/全量/定向复核分级 Review 与 GitHub 5 态发现对账。' },
+			{ name: 'frontend-core v1.0.0 · personal-frontend v2.1.1', purpose: '工程与视觉解耦：前者守住状态、异步安全、权限、无障碍与性能验收；后者沉淀黑红 Neon Bento、像素网格切屏、五类按钮与轻触声。' },
+			{ name: 'spec-and-dispatch · 三端宿主零依赖', purpose: 'Antigravity 主控规划极细任务书 → Orca CLI 派发执行 Agent 落地测试 → 双侧临时垃圾回收；仅用 PowerShell + Python 标准库，三端状态独立隔离。' }
+		],
+		advantages: [
+			{
+				title: '四大核心模块统一收拢、按需加载',
+				benefit: '避免规则膨胀污染上下文，每个阶段按触发条件渐进式披露对应 SKILL.md 与规范。',
+				mechanism: '将 stage-pilot、zeview、Zyntax（frontend-core + personal-frontend）与 spec-and-dispatch 统一为单一 Skill 工程体系，共享单一权威状态源。',
+				evidence: '体系总览架构图清晰列出四大模块版本、开源子仓地址与各自边界职责。',
+				shot: 'overview'
+			},
+			{
+				title: '分级代码审查与 GitHub 发现对账',
+				benefit: '既不在普通小修上过度打扰，又能在阶段验收与 PR 回传时逐条核实、拒绝盲从。',
+				mechanism: '区分普通阶段 Review、全量 Review 与修复后定向复核；GitHub 回传先对齐 PR/head，按 confirmed / rejected / stale / already_fixed / inconclusive 独立对账。',
+				evidence: '质量与审查架构图完整呈现 stage-pilot、zeview 5 态对账与 Zyntax 前后端分层边界。',
+				shot: 'review'
+			},
+			{
+				title: '跨三端宿主装配与双侧垃圾回收闭环',
+				benefit: 'Codex、Claude Code、Antigravity 各自状态隔离互不串味，多 Agent 协作后不留临时脚本垃圾。',
+				mechanism: '零第三方依赖（PowerShell + Python 标准库），主控规划与 Orca 执行分离，验收通过后自动完成执行侧与主控侧的双侧临时垃圾回收。',
+				evidence: '体系与流程架构图明确标注三端装配目录与 spec-and-dispatch 四阶段闭环。',
+				shot: 'overview'
+			}
+		],
+		shots: [
+			shot(
+				'overview',
+				'skill-working-overview',
+				'Skill 跨宿主工程体系总览',
+				'统一呈现 stage-pilot v1.3.2、zeview v2.3.0、frontend-core/personal-frontend 与 spec-and-dispatch 四大核心组成。',
+				skillRepo,
+				'体系架构图 · Skill 工作区总览',
+				'依据 Skill 工作区交接文档与四大子模块版本绘制 1280×720 黑红 Neon 架构总览图。',
+				'将整个跨宿主 Skill 体系清晰收敛为单一项目入口，标注各开源子仓与职责边界。',
+				'基于 Skill 工作区权威清单与各子仓版本绘制的架构总览图，不替代单个子仓的命令行实机输出。'
+			),
+			shot(
+				'review',
+				'skill-working-review',
+				'阶段推进、分级审查与前端解耦架构',
+				'展示 stage-pilot（59 项单测）、zeview 分级 Review + 5 态对账与 Zyntax 工程/视觉分层协同。',
+				skillRepo,
+				'体系架构图 · 质量与前端规范',
+				'整理 stage-pilot、zeview 与 Zyntax 的触发门禁与对账状态机并渲染为 1280×720 架构图。',
+				'明确区分普通 Review、全量 Review 与定向复核，以及 frontend-core 与 personal-frontend 的职责边界。',
+				'基于 Skill 工作区权威规范绘制的流程架构图，用于说明模块协作关系。'
+			)
+		]
+	},
 	'trpc-agent-go': {
 		type: 'contribution',
 		headline: '让工具执行的安全边界，可以被检查和解释。',
@@ -204,14 +542,14 @@ const baseShowcases: Record<string, ProjectShowcase> = {
 	},
 	zenix: {
 		type: 'product',
-		headline: '音乐空间的自由，建立在真实曲库之上。',
-		intro: '我想让自己的本地音乐既能安静地列表播放，也能在音乐空间里自由浏览。Zenix 把曲库、歌单与播放队列连接起来，切换浏览方式时保留当前曲目和播放进度。',
-		summary: '从本地曲库整理歌单，在音乐空间与列表间切换，保持同一播放上下文。',
-		work: '这里记录我围绕本地音乐体验所做的曲库整理、歌单与播放队列衔接，以及音乐空间和列表切换。下方使用完整应用中的真实音频与操作结果展示。',
+		headline: '音乐空间的自由，建立在真实曲库、黄金多源聚合与 K 歌互动之上。',
+		intro: '我想让自己的音乐既能安静地列表播放、在空间里自由浏览，又能一键开唱与好友局域网 PK。Zenix 在本地曲库与多视图基础上持续迭代：接入动态多源聚合黄金预设与短试听自愈缓存、重构黑红 Neon 个人 K 歌台与红蓝 PK（20/20 曲目 100% 通过，均值 14.55s/首），并将应用内小人全量对齐为 19 分件 7 配色防误触 Zenbot。',
+		summary: '整合本地曲库、黄金多源聚合、黑红 Neon 个人 K 歌台与局域网红蓝 PK，以及 19 分件 7 配色防误触 Zenbot 陪伴小人。',
+		work: '这里在原有本地曲库、贴纸/多轨环绕与列表切换基础上，持续记录本轮三大迭代：黄金多源聚合与可视导入进度、Spleeter FP16 + SwiftF0 个人 K 歌台与局域网红蓝 PK（zenix://karaoke-join 一键分享），以及 19 分件 Zenbot 小人 7 套皮肤热切换与核心热区防误触修复。',
 		technologies: [
-			{ name: 'React · TypeScript · Vite', purpose: '组织音乐空间、列表和播放控件，共享曲库与播放上下文。' },
-			{ name: 'Electron · preload API', purpose: '由桌面主进程管理文件、曲库、窗口和缓存，向界面提供受控接口。' },
-			{ name: 'LocalLibrary · PersonalStore', purpose: '项目内的曲库与个人资料模块，负责音频元数据、喜欢和歌单的本地管理。' }
+			{ name: 'React · TypeScript · Electron', purpose: '统一黑红 Neon 主题与 PC/移动双端体验，承接音乐空间、黄金音源动态补位与 K 歌台双栏/一屏聚焦舞台。' },
+			{ name: 'Spleeter FP16 · SwiftF0 · LAN PK', purpose: '本机人声分离与音高轨分析（20/20 曲目 100% 成功，均值 14.55s/首），支持局域网红蓝 PK 与单行邀请链接快加。' },
+			{ name: 'LocalLibrary · 19 分件 Zenbot Rig', purpose: '本地曲库与自愈缓存管理；内置 19 分件 7 配色热切换 Zenbot 陪伴小人，外层画布透明穿透、核心热区防误触。' }
 		],
 		advantages: [
 			{

@@ -255,6 +255,256 @@
       "mode": "live-windows-client-and-go-server",
       "revision": "3f0860ab43d94871e29dcdd418a2f6bc0d706605",
       "boundary": "提交两张不同点数的牌，服务端返回非法牌型错误。"
+    },
+    {
+      "project": "zamap",
+      "file": "zamap-working-overview.png",
+      "sha256": "04873d05b6b73a65686661588e9349333604a1c44ed739ba478ddb9450258b20",
+      "mode": "live-local-standalone-binary",
+      "revision": "362addbaa34857214a7aa1256893e81f010b1f30",
+      "boundary": "纯 Go 单文件 Zamap 在本机临时数据目录运行，管理台绑定 127.0.0.1 loopback，使用本地模拟 Provider 配置，不调用真实付费模型 API。"
+    },
+    {
+      "project": "zamap",
+      "file": "zamap-journey-providers.png",
+      "sha256": "e40c1223f8d1683c017b7f03b24a9471f4ca3242e61a0a9b4b093dd4e9d87a57",
+      "mode": "live-local-standalone-binary",
+      "revision": "362addbaa34857214a7aa1256893e81f010b1f30",
+      "boundary": "纯 Go 单文件 Zamap 在本机临时数据目录运行，管理台绑定 127.0.0.1 loopback，使用本地模拟 Provider 配置，不调用真实付费模型 API。"
+    },
+    {
+      "project": "zamap",
+      "file": "zamap-working-agents.png",
+      "sha256": "6875475af0d706b397338ce56ae71ce37cd8de36b3c518e8c2cfcc555a199f27",
+      "mode": "live-local-standalone-binary",
+      "revision": "362addbaa34857214a7aa1256893e81f010b1f30",
+      "boundary": "纯 Go 单文件 Zamap 在本机临时数据目录运行，管理台绑定 127.0.0.1 loopback，未对宿主真实 Agent 配置执行写入。"
+    },
+    {
+      "project": "zamap",
+      "file": "zamap-journey-routing.png",
+      "sha256": "d7fe46a1aa0aed5dffba56d51d91c7358ef06d3c159589c137a42d358c713bd5",
+      "mode": "live-local-standalone-binary",
+      "revision": "362addbaa34857214a7aa1256893e81f010b1f30",
+      "boundary": "纯 Go 单文件 Zamap 在本机临时数据目录运行，管理台绑定 127.0.0.1 loopback，使用本地模拟 Provider 配置，不调用真实付费模型 API。"
+    },
+    {
+      "project": "zamap",
+      "file": "zamap-working-privacy.png",
+      "sha256": "dd4a7011d09fc94023cb60b5015997b1528617ba53ac01b9662ddc206698f42f",
+      "mode": "live-local-standalone-binary",
+      "revision": "362addbaa34857214a7aa1256893e81f010b1f30",
+      "boundary": "纯 Go 单文件 Zamap 在本机临时数据目录运行，脱敏规则保存在临时 SQLite 目录，不涉及真实外部请求。"
+    },
+    {
+      "project": "zamap",
+      "file": "zamap-journey-library.png",
+      "sha256": "efd8f75c85935c169cf841e0b17b065b0422b2c9150979ff9d7bdf7d71c4fc31",
+      "mode": "live-local-standalone-binary",
+      "revision": "362addbaa34857214a7aa1256893e81f010b1f30",
+      "boundary": "纯 Go 单文件 Zamap 在本机临时数据目录运行，管理台绑定 127.0.0.1 loopback，使用本地模拟 Provider 配置，不调用真实付费模型 API。"
+    },
+    {
+      "project": "zenbot",
+      "file": "zenbot-working-compose.png",
+      "sha256": "ac37bff2659331b60a86d865d54e27203a1b4b2ab339182edcea1a6c9680cb67",
+      "mode": "repo-rig-art-verification",
+      "revision": "786ee1ef583d57e8613343dc27097d363c8e40f0",
+      "boundary": "来自 Zenbot 仓库提交 786ee1e 的实机资产校验产物，不包含第三方付费 API 联调内容。"
+    },
+    {
+      "project": "zenbot",
+      "file": "zenbot-journey-parts.png",
+      "sha256": "1147ff20603893ccb5e41531d6e80f07d867712a51dc8a29977fdae00e3e1ff0",
+      "mode": "repo-rig-art-verification",
+      "revision": "786ee1ef583d57e8613343dc27097d363c8e40f0",
+      "boundary": "来自 Zenbot 仓库提交 786ee1e 的本地 Rig 美术与步态实机验收图，不涉及真实第三方付费 API 联调。"
+    },
+    {
+      "project": "zenbot",
+      "file": "zenbot-working-expressions.png",
+      "sha256": "c71882b5494873a1c6609f1ad01578e5cae95465208137fb36d86212d78d44d2",
+      "mode": "repo-rig-art-verification",
+      "revision": "786ee1ef583d57e8613343dc27097d363c8e40f0",
+      "boundary": "来自 Zenbot 仓库提交 786ee1e 的本地 Rig 资产验收图。"
+    },
+    {
+      "project": "zenbot",
+      "file": "zenbot-journey-alpha.png",
+      "sha256": "ec95074d897e9b7275f39d54b94a17f1d74ac0268631d9cba3351f8e36d00b60",
+      "mode": "repo-rig-art-verification",
+      "revision": "786ee1ef583d57e8613343dc27097d363c8e40f0",
+      "boundary": "来自 Zenbot 仓库提交 786ee1e 的本地 Rig 美术与步态实机验收图，不涉及真实第三方付费 API 联调。"
+    },
+    {
+      "project": "zenbot",
+      "file": "zenbot-working-gait.png",
+      "sha256": "fd3d72e74352397ff65b55346cca5324f52f4890aec5b795e87a2249e3702dea",
+      "mode": "repo-rig-art-verification",
+      "revision": "786ee1ef583d57e8613343dc27097d363c8e40f0",
+      "boundary": "来自 Zenbot 仓库提交 786ee1e 的本地步态回归验证图。"
+    },
+    {
+      "project": "zenbot",
+      "file": "zenbot-journey-hair.png",
+      "sha256": "a91452805c45b2c17302fc0d84bca825b0d2ad4e85d6f425353f239e4be8ecef",
+      "mode": "repo-rig-art-verification",
+      "revision": "786ee1ef583d57e8613343dc27097d363c8e40f0",
+      "boundary": "来自 Zenbot 仓库提交 786ee1e 的本地 Rig 美术与步态实机验收图，不涉及真实第三方付费 API 联调。"
+    },
+    {
+      "project": "ai-help-chat",
+      "file": "aihelp-working-onboarding.png",
+      "sha256": "43012c9099ec97b36d5deb49a8b1591b40536b4a86b5f7489283d94dd4736413",
+      "mode": "release-v0.1.0-pyside6-ui-capture",
+      "revision": "b3e785177eff7af668596f11a3b581c8a735f0b3",
+      "boundary": "来自 ai_help_chat v0.1.0（b3e7851）实机 PySide6 界面截图装裱，仅含示例占位文本，不含真实密钥或个人聊天记录。"
+    },
+    {
+      "project": "ai-help-chat",
+      "file": "aihelp-journey-finish.png",
+      "sha256": "b33fe94cad8182cdbe6291914613479758ab9e2f6bc394bd843640c21ae8a405",
+      "mode": "release-v0.1.0-pyside6-ui-capture",
+      "revision": "b3e785177eff7af668596f11a3b581c8a735f0b3",
+      "boundary": "来自 ai_help_chat v0.1.0（b3e7851）实机 PySide6 界面截图装裱，仅含示例配置与占位文案，不含真实个人聊天记录或密钥。"
+    },
+    {
+      "project": "ai-help-chat",
+      "file": "aihelp-working-persona.png",
+      "sha256": "f175886920b8e9d5ed27bb13c8de35668bc63537a3c57c12a3b7300f4ccc41bf",
+      "mode": "release-v0.1.0-pyside6-ui-capture",
+      "revision": "b3e785177eff7af668596f11a3b581c8a735f0b3",
+      "boundary": "来自 ai_help_chat v0.1.0（b3e7851）实机 PySide6 界面截图装裱，使用示例会话“张导师 · QQ 私聊”，不含真实聊天正文。"
+    },
+    {
+      "project": "ai-help-chat",
+      "file": "aihelp-journey-settings.png",
+      "sha256": "569703ba5b3e9f71c2d3909148a52b226275703426103946d9e1883b205a581f",
+      "mode": "release-v0.1.0-pyside6-ui-capture",
+      "revision": "b3e785177eff7af668596f11a3b581c8a735f0b3",
+      "boundary": "来自 ai_help_chat v0.1.0（b3e7851）实机 PySide6 界面截图装裱，仅含示例配置与占位文案，不含真实个人聊天记录或密钥。"
+    },
+    {
+      "project": "ai-help-chat",
+      "file": "aihelp-working-activity.png",
+      "sha256": "beaae86ddeafd1873381ee6d97faf907341d191fc4b1c93be77b199b3a620da5",
+      "mode": "release-v0.1.0-pyside6-ui-capture",
+      "revision": "b3e785177eff7af668596f11a3b581c8a735f0b3",
+      "boundary": "来自 ai_help_chat v0.1.0（b3e7851）实机 PySide6 界面截图装裱，展示示例会话步骤流，不含真实个人消息。"
+    },
+    {
+      "project": "ai-help-chat",
+      "file": "aihelp-journey-models.png",
+      "sha256": "0e5a7ed8c4f80260fd6e49ac722b624feb01819d56675b9be1aa089746d6713e",
+      "mode": "release-v0.1.0-pyside6-ui-capture",
+      "revision": "b3e785177eff7af668596f11a3b581c8a735f0b3",
+      "boundary": "来自 ai_help_chat v0.1.0（b3e7851）实机 PySide6 界面截图装裱，仅含示例配置与占位文案，不含真实个人聊天记录或密钥。"
+    },
+    {
+      "project": "zelife",
+      "file": "zelife-working-cover.png",
+      "sha256": "7c067f60a2e382f88483a32cf3a3f47614c9585dfb000c601e116a33a20e2147",
+      "mode": "repo-official-visual-asset",
+      "revision": "6fc9dd7c0eff2a8ce79460cf82987721d516d83e",
+      "boundary": "来自 zelife 仓库提交 6fc9dd7 的官方视觉封面资产；真机 UI 渲染与系统锁屏闹钟唤醒已在物理 Android 设备实测验证。"
+    },
+    {
+      "project": "zelife",
+      "file": "zelife-journey-icon.png",
+      "sha256": "0a4970db41377a5b335b56ae3f68e018c032d1bd963522cb6e6e8e3e89b19041",
+      "mode": "repo-official-visual-asset",
+      "revision": "6fc9dd7c0eff2a8ce79460cf82987721d516d83e",
+      "boundary": "来自 zelife 仓库提交 6fc9dd7 的官方视觉封面与双主题矢量横幅资产；真机 UI 与锁屏闹钟唤醒已在物理 Android 设备实测验证。"
+    },
+    {
+      "project": "zelife",
+      "file": "zelife-working-banner-dark.png",
+      "sha256": "2bac5f8960e6f5dfe549955a741f78f333f3f2ff7a06e2289079e8478b23f4af",
+      "mode": "repo-official-visual-asset",
+      "revision": "6fc9dd7c0eff2a8ce79460cf82987721d516d83e",
+      "boundary": "来自 zelife 仓库提交 6fc9dd7 的官方双主题矢量横幅资产，不替代物理 Android 真机截屏。"
+    },
+    {
+      "project": "zelife",
+      "file": "zelife-journey-banner-light.png",
+      "sha256": "9fd3f0e325d9319768e4b48e2fb0de9169e68d9d58b15202c64c79000fbc577d",
+      "mode": "repo-official-visual-asset",
+      "revision": "6fc9dd7c0eff2a8ce79460cf82987721d516d83e",
+      "boundary": "来自 zelife 仓库提交 6fc9dd7 的官方视觉封面与双主题矢量横幅资产；真机 UI 与锁屏闹钟唤醒已在物理 Android 设备实测验证。"
+    },
+    {
+      "project": "skill",
+      "file": "skill-working-overview.png",
+      "sha256": "066b41bc74cac877b07e46b7925c8d0a6ea3da383a8006c03e94d68eb6e0e5b0",
+      "mode": "architecture-overview-diagram",
+      "revision": "5cc8dc4007dd7329a469d520252c83ba0424cd47",
+      "boundary": "基于 Skill 工作区权威清单与各子仓版本绘制的架构总览图，不替代单个子仓的命令行实机输出。"
+    },
+    {
+      "project": "skill",
+      "file": "skill-journey-hosts.png",
+      "sha256": "fbe5c454afd974e31f97c71efdd2494f6227eca8239a9e027b75be647a3689e3",
+      "mode": "architecture-overview-diagram",
+      "revision": "5cc8dc4007dd7329a469d520252c83ba0424cd47",
+      "boundary": "基于 Skill 工作区权威文档与三端装配清单绘制的 1280×720 架构总览图，用于说明跨宿主组成与编排闭环。"
+    },
+    {
+      "project": "skill",
+      "file": "skill-working-review.png",
+      "sha256": "633500ea407de887e862a583baf7a8c459a72e13e306bb5f7e5edab9f28f9f8b",
+      "mode": "architecture-overview-diagram",
+      "revision": "5cc8dc4007dd7329a469d520252c83ba0424cd47",
+      "boundary": "基于 Skill 工作区权威规范绘制的流程架构图，用于说明模块协作关系。"
+    },
+    {
+      "project": "skill",
+      "file": "skill-journey-dispatch.png",
+      "sha256": "992a6990fca04725f9407c5ddee491e9b00ede22b781e2d5e67efc4b50bda70e",
+      "mode": "architecture-overview-diagram",
+      "revision": "5cc8dc4007dd7329a469d520252c83ba0424cd47",
+      "boundary": "基于 Skill 工作区权威文档与三端装配清单绘制的 1280×720 架构总览图，用于说明跨宿主组成与编排闭环。"
+    },
+    {
+      "project": "zenix",
+      "file": "zenix-journey-karaoke-studio.png",
+      "sha256": "630d41a32e52ffa86e06c12de64ebb3208107a202cf72e5bd77f43552764e65e",
+      "mode": "live-electron-render",
+      "boundary": "来自 Zenix Music Player 最新 Electron 实机渲染截屏（PC 1281×861 原图），未篡改界面内容。"
+    },
+    {
+      "project": "zenix",
+      "file": "zenix-journey-karaoke-progress.png",
+      "sha256": "dd5fb5a067bd0b4e89151983750a0fcae0d6ef8a369756778f253f6db74f7076",
+      "mode": "live-electron-render",
+      "boundary": "来自 Zenix Music Player 最新 Electron 实机渲染截屏（PC 1281×861 原图），未篡改界面内容。"
+    },
+    {
+      "project": "zenix",
+      "file": "zenix-journey-karaoke-singing.png",
+      "sha256": "3ad1d6ec9aae7887bb8191b4a5fc081e499faf028aa9d636912f246d633e6a4a",
+      "mode": "live-electron-render",
+      "boundary": "来自 Zenix Music Player 最新 Electron 实机渲染截屏（PC 1281×861 原图），未篡改界面内容。"
+    },
+    {
+      "project": "zenix",
+      "file": "zenix-journey-zenbot-settings.png",
+      "sha256": "390df8b76f72ecac37866e76c45562630b1dd118abe7672f184c19134abfc3a1",
+      "mode": "live-electron-render",
+      "boundary": "来自 Zenix Music Player 最新 Electron 实机渲染截屏（PC 1281×861 原图），未篡改界面内容。"
+    },
+    {
+      "project": "zenix",
+      "file": "zenix-journey-zenbot-mobile.png",
+      "sha256": "7bad3d533149c6572cb239d9f5ee44ec804937c84a7c99acf7528148981bd699",
+      "mode": "live-electron-render",
+      "boundary": "来自 Zenix Music Player 最新 390px 移动端 Electron 实机渲染截屏对照装裱，未篡改界面内容。"
+    },
+    {
+      "project": "zenix",
+      "file": "zenix-journey-zenbot-sit.png",
+      "sha256": "0fb4c2eac2f45f2d981bf3ada14201352219e4135a73d7a9679e6724d22b6e79",
+      "mode": "live-electron-render",
+      "boundary": "来自 Zenix Music Player 最新 Electron 实机渲染的 Zenbot 校准坐姿对照图（极光蓝 / 绯红 Neon），未篡改界面内容。"
     }
   ]
 }

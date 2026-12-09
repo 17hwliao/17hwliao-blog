@@ -18,8 +18,8 @@ test('companion hop enters the actual source crouch contract and plays wind-up, 
 	const land = evaluateZenbotRig(companionAction('hop', 0.78), 40)
 	assert.notDeepEqual(crouch.deformers.body, air.deformers.body)
 	assert.notDeepEqual(air.deformers.body, land.deformers.body)
-	assert.notEqual(companionAction('hop', 0.95), null)
-	assert.equal(companionAction('hop', 1.05), null)
+	assert.notEqual(companionAction('hop', 0.85), null)
+	assert.equal(companionAction('hop', 0.9), null)
 })
 
 test('one-shot base motions and gestures use independent clocks and source durations', () => {
@@ -28,7 +28,7 @@ test('one-shot base motions and gestures use independent clocks and source durat
 		['spin', 0.8],
 		['nod', 0.8],
 		['bow', 1.7],
-		['dance', 3.4],
+		['flap', 1.5],
 		['sit', 0.8]
 	]) {
 		const frame = companionAction(kind, duration / 2)
@@ -38,7 +38,9 @@ test('one-shot base motions and gestures use independent clocks and source durat
 		if (frame.gesture) assert.equal(frame.gesture.k, 0.5)
 		assert.equal(companionAction(kind, duration), null)
 	}
-	assert.equal(companionAction('unknown', 0), null)
+	for (const removed of ['dizzy', 'sleep', 'dance', 'unknown']) {
+		assert.equal(companionAction(removed, 0), null)
+	}
 })
 
 test('roaming resumes at one second without contact, with open chat independent of walking', () => {

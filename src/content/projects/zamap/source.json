@@ -1,0 +1,11 @@
+{
+  "repository": "https://github.com/17hwliao/zamap",
+  "branch": "main",
+  "revision": "362addbaa34857214a7aa1256893e81f010b1f30",
+  "readmePath": "README.md",
+  "logoPath": "assets/mark-light.svg",
+  "fork": false,
+  "parent": null,
+  "license": "GPL-3.0-only",
+  "importedAt": "2026-12-07"
+}

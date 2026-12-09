@@ -21,6 +21,12 @@ export interface ZenbotRigFrame {
 	eyeClose?: number
 }
 
+export interface ZenbotRigSkinInfo {
+	id: string
+	label: string
+	accent: string
+}
+
 export interface ZenbotRigFigure {
 	renderer: 'rig'
 	draw: (petG: SVGGElement, face: string, frame?: ZenbotRigFrame) => void
@@ -32,6 +38,8 @@ export interface ZenbotRigFigure {
 	accent: string
 	words: string[]
 	state: string
+	skins?: ZenbotRigSkinInfo[]
+	setSkin?: (skinId: string) => Promise<boolean>
 	preloadWord: (word: string) => Promise<void>
 	dispose: () => void
 }
@@ -96,6 +104,7 @@ export const ZENBOT_FALLBACK_WAVE = '/characters/zenbot/fallback/wave.png'
 
 export async function mountZenbotFigure(options?: {
 	pixelRatio?: number
+	skin?: string
 	onError?: (error: Error) => void
 }): Promise<ZenbotRigFigure> {
 	const createFn = createZenbotRigFigure as unknown as (opts: Record<string, unknown>) => Promise<ZenbotRigFigure>
@@ -103,6 +112,7 @@ export async function mountZenbotFigure(options?: {
 		baseUrl: ZENBOT_RIG_BASE_URL,
 		loadReferenceManifest: false,
 		pixelRatio: options?.pixelRatio,
+		skin: options?.skin,
 		onError: options?.onError
 	})
 }

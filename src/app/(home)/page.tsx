@@ -52,6 +52,7 @@ export default function Home() {
 	const { items } = useBlogIndex()
 	const latestPost = items[0]
 	const totalArticles = items.length || articles.length
+	const totalProjects = Object.keys(projectShowcases).length
 	const github = siteContent.socialButtons.find(button => button.id === 'github' && button.value.trim())
 	const email = siteContent.socialButtons.find(button => button.type === 'email' && button.value.trim())
 	const gridRef = useRef<HTMLDivElement>(null)
@@ -109,7 +110,7 @@ export default function Home() {
 									专注 <strong>Go / Java 后端系统</strong> 与 <strong>Agent 工程实践</strong>，喜欢把架构权衡、源码剖析和踩坑复盘写成清晰的长期笔记。
 								</p>
 								<p className={styles.heroSub}>
-									这里收纳了 <strong>{totalArticles} 篇技术文章</strong>、5 个完整开源工程与日常工具实验。右侧的 <strong>Zenbot</strong>{' '}
+									这里收纳了 <strong>{totalArticles} 篇技术文章</strong>、{totalProjects} 个完整开源工程与日常工具实验。右侧的 <strong>Zenbot</strong>{' '}
 									可以拖动旋转，想找内容时，也可以点右下角找她聊聊。
 								</p>
 							</div>
@@ -234,7 +235,7 @@ export default function Home() {
 					<div className={styles.overlayCardContent}>
 						<span className={styles.cardKicker}>SELECTED WORKS</span>
 						<h2 className={styles.cardHeading}>实战工程集</h2>
-						<p className={styles.overlaySub}>AgentMesh · SQL Sentinel · Zenix · TableCard</p>
+						<p className={styles.overlaySub}>Zamap · Zenbot · AI Help Chat · zelife · Skill</p>
 					</div>
 				</BentoCard>
 

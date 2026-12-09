@@ -130,12 +130,16 @@
 }
 
 .zenbot-walker-hit {
-	position: relative;
+	position: absolute;
+	left: 50%;
+	bottom: 2px;
+	transform: translateX(-50%);
 	display: block;
-	width: 100%;
-	height: 100%;
+	width: 54px;
+	height: 92px;
 	padding: 0;
 	border: 0;
+	border-radius: 28px 28px 14px 14px;
 	background: transparent;
 	pointer-events: auto;
 	cursor: pointer;
@@ -144,13 +148,14 @@
 .zenbot-walker-hit:focus-visible {
 	outline: 2px solid var(--primary-500);
 	outline-offset: 2px;
-	border-radius: 12px;
+	border-radius: 16px;
 }
 
 .zenbot-walker-flip {
 	display: block;
 	width: 100%;
 	height: 100%;
+	pointer-events: none;
 	transform-origin: 50% 100%;
 	transition: transform 120ms ease-out;
 }
@@ -158,6 +163,7 @@
 .zenbot-walker-svg {
 	width: 100%;
 	height: 100%;
+	pointer-events: none;
 	display: block;
 	overflow: visible;
 	filter: drop-shadow(0 6px 14px rgba(0, 0, 0, 0.22));
@@ -291,6 +297,49 @@
 .zenbot-pocket-tricks button:hover {
 	border-color: var(--primary-500);
 	color: var(--primary-500);
+}
+
+.zenbot-pocket-skins {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 8px;
+	padding: 8px 14px;
+	border-bottom: 1px solid var(--color-border);
+}
+
+.zenbot-skins-label {
+	font-size: 11px;
+	font-weight: 600;
+	color: var(--color-secondary);
+	letter-spacing: 0.06em;
+}
+
+.zenbot-skins-dots {
+	display: flex;
+	align-items: center;
+	gap: 7px;
+}
+
+.zenbot-skin-dot {
+	width: 18px;
+	height: 18px;
+	padding: 0;
+	border-radius: 9999px;
+	border: 2px solid transparent;
+	background: var(--skin-color, #4d9cff);
+	cursor: pointer;
+	transition: transform 140ms ease, box-shadow 140ms ease, border-color 140ms ease;
+}
+
+.zenbot-skin-dot:hover {
+	transform: scale(1.14);
+}
+
+.zenbot-skin-dot.is-active {
+	border-color: var(--color-primary);
+	box-shadow: 0 0 0 2px color-mix(in srgb, var(--skin-color, #4d9cff) 45%, transparent);
+	transform: scale(1.1);
 }
 
 .companion-guide-content {

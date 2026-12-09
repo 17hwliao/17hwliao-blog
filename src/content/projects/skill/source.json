@@ -1,0 +1,11 @@
+{
+  "repository": "https://github.com/17hwliao/stage-pilot",
+  "branch": "main",
+  "revision": "5cc8dc4007dd7329a469d520252c83ba0424cd47",
+  "readmePath": "README.md",
+  "logoPath": "public/images/projects/skill.svg",
+  "fork": false,
+  "parent": null,
+  "license": "MIT",
+  "importedAt": "2026-12-09"
+}

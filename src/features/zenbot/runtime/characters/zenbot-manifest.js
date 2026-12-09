@@ -32,15 +32,12 @@ export const ZENBOT_MOTION_IDS = [
   'shake',
   'spin',
   'sit',
-  'sleep',
-  'dizzy',
   'walk',
   'run',
   'wave',
   'bow',
   'shiver',
   'flap',
-  'dance',
 ];
 
 const HEX_COLOUR = /^#(?:[0-9a-f]{3}|[0-9a-f]{4}|[0-9a-f]{6}|[0-9a-f]{8})$/i;

@@ -1,0 +1,11 @@
+{
+  "repository": "https://github.com/202-TM/ai_help_chat",
+  "branch": "main",
+  "revision": "b3e785177eff7af668596f11a3b581c8a735f0b3",
+  "readmePath": "README.md",
+  "logoPath": "public/images/projects/ai-help-chat.svg",
+  "fork": false,
+  "parent": null,
+  "license": "GPL-3.0-only",
+  "importedAt": "2026-12-09"
+}

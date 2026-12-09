@@ -17,7 +17,18 @@ import { positionCompanion } from './companion-position'
 import { ZENBOT_RIG_MOTION_SPECS } from '@/features/zenbot/runtime/characters/zenbot-rig-motions.js'
 import { pageGuide, type GuideChoice, type ZenbotGuideMotion } from './page-guide'
 
-type RoamClip = 'walk' | 'idle' | 'wave' | 'look' | 'sit' | 'hop' | 'nod' | 'bow' | 'spin' | 'dance'
+type RoamClip = 'walk' | 'idle' | 'wave' | 'look' | 'sit' | 'hop' | 'nod' | 'bow' | 'spin' | 'jump' | 'shake' | 'shiver' | 'flap' | 'turn' | 'run'
+
+const ZENBOT_SKIN_KEY = 'zenbot-rig-skin'
+const ZENBOT_SKINS = [
+	{ id: 'aurora', label: '极光蓝', accent: '#4D9CFF' },
+	{ id: 'crimson', label: '绯红 Neon', accent: '#FF2E55' },
+	{ id: 'claude', label: '赤陶', accent: '#D97757' },
+	{ id: 'qwen', label: '紫韵', accent: '#7F69F0' },
+	{ id: 'minimax', label: '玫红橙', accent: '#D92D7A' },
+	{ id: 'harness', label: '暗夜纯黑', accent: '#555555' },
+	{ id: 'chatgpt', label: '银白', accent: '#B8B8C0' }
+] as const
 
 const EDGE_LEFT = 24
 const RIGHT_DOCK_RESERVE = 112
@@ -33,8 +44,6 @@ function mapGuideMotion(motion?: ZenbotGuideMotion): { gesture: RoamClip; face: 
 			return { gesture: 'spin', face: 'excited', duration: 0.8 }
 		case 'hop':
 			return { gesture: 'hop', face: 'excited', duration: 1.05 }
-		case 'dance':
-			return { gesture: 'dance', face: 'happy', duration: 3.4 }
 		case 'happyNod':
 		default:
 			return { gesture: 'nod', face: 'happy', duration: 0.8 }
@@ -59,9 +68,21 @@ export function FloatingCompanion() {
 	const messageId = useRef(0)
 	const [selection, setSelection] = useState<{ pathname: string; choiceId: string } | null>(null)
 	const [pocketLeft, setPocketLeft] = useState<number | null>(null)
+	const [skinId, setSkinId] = useState<string>(() => {
+		if (typeof window === 'undefined') return 'aurora'
+		try {
+			const saved = window.localStorage.getItem(ZENBOT_SKIN_KEY)
+			return saved && ZENBOT_SKINS.some(item => item.id === saved) ? saved : 'aurora'
+		} catch {
+			return 'aurora'
+		}
+	})
+	const skinIdRef = useRef(skinId)
+	skinIdRef.current = skinId
 
 	const walkerRef = useRef<HTMLDivElement>(null)
 	const petGRef = useRef<SVGGElement>(null)
+	const figureRef = useRef<ZenbotRigFigure | null>(null)
 	const panelRef = useRef<HTMLElement>(null)
 	const bubbleTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null)
 
@@ -302,13 +323,14 @@ export function FloatingCompanion() {
 		window.addEventListener('pointermove', onPointerMove, { passive: true })
 		window.addEventListener('resize', onResize)
 
-		mountZenbotFigure({ pixelRatio: 2 })
+		mountZenbotFigure({ pixelRatio: 2, skin: skinIdRef.current })
 			.then(mounted => {
 				if (cancelled) {
 					mounted.dispose()
 					return
 				}
 				figure = mounted
+				figureRef.current = mounted
 				setFallbackMode(false)
 			})
 			.catch(() => {
@@ -322,9 +344,25 @@ export function FloatingCompanion() {
 			cancelAnimationFrame(raf)
 			window.removeEventListener('pointermove', onPointerMove)
 			window.removeEventListener('resize', onResize)
+			if (figureRef.current === figure) figureRef.current = null
 			figure?.dispose()
 		}
 	}, [mounted, suppressed, syncPocketPosition, walkerEnabled])
+
+	const switchSkin = useCallback(
+		(nextSkin: string) => {
+			setSkinId(nextSkin)
+			try {
+				window.localStorage.setItem(ZENBOT_SKIN_KEY, nextSkin)
+			} catch {
+				// ignore storage failures
+			}
+			play(ZENBOT_CHIRP)
+			void figureRef.current?.setSkin?.(nextSkin)
+			triggerGesture('spin', 'happy', 0.8, 0)
+		},
+		[triggerGesture]
+	)
 
 	function choose(choice: GuideChoice) {
 		setSelection({ pathname, choiceId: choice.id })
@@ -351,41 +389,38 @@ export function FloatingCompanion() {
 		<>
 			{/* Bottom-roaming Zenbot companion */}
 			{walkerEnabled && !suppressed && (
-				<div
-					ref={walkerRef}
-					id='zenbot-walker'
-					className={'zenbot-walker' + (open ? ' is-chat-open' : '')}
-					onPointerMove={() => {
-						simRef.current.lastContactAt = performance.now() / 1000
-					}}
-					onPointerDown={() => {
-						simRef.current.lastContactAt = performance.now() / 1000
-					}}
-					onMouseEnter={() => {
-						simRef.current.lastContactAt = performance.now() / 1000
-					}}
-					onMouseLeave={() => {
-						simRef.current.lastContactAt = performance.now() / 1000
-					}}>
+				<div ref={walkerRef} id='zenbot-walker' className={'zenbot-walker' + (open ? ' is-chat-open' : '')}>
 					{message && <CompanionBubble key={message.id} message={message} onHeight={setBubbleHeight} onClose={() => setMessage(null)} />}
+					<span className='zenbot-walker-flip' aria-hidden='true'>
+						{!fallbackMode ? (
+							<svg className='zenbot-walker-svg' viewBox='-28 -72 312 348' aria-hidden='true'>
+								<ellipse cx='128' cy='256' rx='54' ry='10' className='zenbot-ground-shadow' />
+								<g ref={petGRef} />
+							</svg>
+						) : (
+							<img src={fallbackWaving ? ZENBOT_FALLBACK_WAVE : ZENBOT_FALLBACK_STAND} alt='' className='zenbot-walker-fallback' />
+						)}
+					</span>
 					<button
 						type='button'
 						className='zenbot-walker-hit'
 						aria-label={open ? '收起 Zenbot 对话' : '和 Zenbot 聊聊'}
 						aria-expanded={open}
 						aria-controls='companion-chat'
-						onClick={() => (open ? closeChat() : openCompanionChat(false))}>
-						<span className='zenbot-walker-flip'>
-							{!fallbackMode ? (
-								<svg className='zenbot-walker-svg' viewBox='-28 -72 312 348' aria-hidden='true'>
-									<ellipse cx='128' cy='256' rx='54' ry='10' className='zenbot-ground-shadow' />
-									<g ref={petGRef} />
-								</svg>
-							) : (
-								<img src={fallbackWaving ? ZENBOT_FALLBACK_WAVE : ZENBOT_FALLBACK_STAND} alt='Zenbot' className='zenbot-walker-fallback' />
-							)}
-						</span>
-					</button>
+						onPointerMove={() => {
+							simRef.current.lastContactAt = performance.now() / 1000
+						}}
+						onPointerDown={() => {
+							simRef.current.lastContactAt = performance.now() / 1000
+						}}
+						onMouseEnter={() => {
+							simRef.current.lastContactAt = performance.now() / 1000
+						}}
+						onMouseLeave={() => {
+							simRef.current.lastContactAt = performance.now() / 1000
+						}}
+						onClick={() => (open ? closeChat() : openCompanionChat(false))}
+					/>
 				</div>
 			)}
 
@@ -431,6 +466,25 @@ export function FloatingCompanion() {
 							</button>
 						))}
 					</div>
+					{!fallbackMode && (
+						<div className='zenbot-pocket-skins' role='group' aria-label='Zenbot 配色热切换'>
+							<span className='zenbot-skins-label'>配色</span>
+							<div className='zenbot-skins-dots'>
+								{ZENBOT_SKINS.map(skin => (
+									<button
+										key={skin.id}
+										type='button'
+										className={'zenbot-skin-dot' + (skinId === skin.id ? ' is-active' : '')}
+										style={{ '--skin-color': skin.accent } as CSSProperties}
+										aria-label={`切换 Zenbot 配色：${skin.label}`}
+										aria-pressed={skinId === skin.id}
+										title={skin.label}
+										onClick={() => switchSkin(skin.id)}
+									/>
+								))}
+							</div>
+						</div>
+					)}
 					<div className='companion-guide-content'>
 						<div className='companion-choices' aria-label='选择想聊的话题'>
 							{guide.choices.map(choice => (

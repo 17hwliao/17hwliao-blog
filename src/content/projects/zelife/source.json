@@ -1,0 +1,11 @@
+{
+  "repository": "https://github.com/17hwliao/zelife",
+  "branch": "main",
+  "revision": "6fc9dd7c0eff2a8ce79460cf82987721d516d83e",
+  "readmePath": "README.md",
+  "logoPath": "assets/mark-light.svg",
+  "fork": false,
+  "parent": null,
+  "license": "GPL-3.0-only",
+  "importedAt": "2026-12-09"
+}

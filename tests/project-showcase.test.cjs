@@ -27,11 +27,11 @@ test('project screenshots are actual available local PNGs with stable unique ide
 			assert.equal(capture.sha256, createHash('sha256').update(png).digest('hex'), 'the displayed image must match its recorded capture')
 			assert(shot.alt && shot.description && shot.provenance)
 			for (const field of ['action', 'result', 'boundary']) assert(shot.capture[field]?.trim(), `${shot.id} needs its actual capture ${field}`)
-			assert.match(shot.source, /^https:\/\/github\.com\/17hwliao\//)
+			assert.match(shot.source, /^https:\/\/github\.com\/(17hwliao|202-TM)\//)
 			images++
 		}
 	}
-	assert.equal(images, 35)
+	assert.equal(images, 67)
 	assert.equal(captures.length, images)
 })
 
@@ -39,7 +39,7 @@ test('journeys preserve ordered distinct steps and cover every available product
 	const { projectShowcases } = loadSource()('src/content/project-showcases.ts')
 	for (const [slug, showcase] of Object.entries(projectShowcases)) {
 		if (showcase.type !== 'product') continue
-		const expectedJourneyCount = { zenix: 4, 'table-card': 2 }[slug] ?? 3
+		const expectedJourneyCount = { zenix: 6, 'table-card': 2, zelife: 2, skill: 2 }[slug] ?? 3
 		assert.equal(showcase.journeys.length, expectedJourneyCount)
 		assert.equal(new Set(showcase.journeys.map(journey => journey.id)).size, expectedJourneyCount)
 		const covered = showcase.journeys.flatMap(journey => {

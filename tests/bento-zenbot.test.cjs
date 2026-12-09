@@ -115,22 +115,44 @@ test('Zenbot pageGuide maps routes including home, guestbook, articles and proje
 	assert.match(cloudNative.text, /可观测性/)
 	assert.equal(cloudNative.links[0].href, '/blog#archive-directory')
 	assert.match(pageGuide('/').choices.find(choice => choice.id === 'learning').text, /云原生分块/)
+	assert.equal(pageGuide('/projects/zamap').title, '聊聊 Zamap')
+	assert.equal(pageGuide('/projects/zenbot').title, '聊聊 Zenbot')
+	assert.equal(pageGuide('/projects/ai-help-chat').title, '聊聊 AI Help Chat（星音）')
+	assert.equal(pageGuide('/projects/zelife').title, '聊聊 zelife')
+	assert.equal(pageGuide('/projects/skill').title, '聊聊 Skill 技能体系')
 	assert.equal(pageGuide('/projects/agentmesh').title, '聊聊 AgentMesh')
 	assert.match(pageGuide('/projects/zenix').choices.find(c => c.id === 'zenbot').text, /Zenbot/)
 	assert.equal(resolvePageContext('/guestbook?x=1'), null)
 	assert.equal(resolvePageContext('//evil.example'), null)
 })
 
-test('Zenbot 18-part WebGL rig assets and 19 expressions exist and are non-empty in public/characters/zenbot', () => {
+test('Zenbot 19-part WebGL rig assets, 19 expressions, 15 motions and 7 schemes exist in public/characters/zenbot', () => {
 	const rigDir = path.join(__dirname, '../public/characters/zenbot/rig')
 	const manifest = JSON.parse(fs.readFileSync(path.join(rigDir, 'manifest.json'), 'utf8'))
-	assert.equal(manifest.parts.length, 18)
+	assert.equal(manifest.parts.length, 19)
 	assert.equal(Object.keys(manifest.expressions).length, 19)
+	assert.equal(manifest.schemes.length, 7)
+	const motionKeys = Object.keys(manifest.motions)
+	assert.equal(motionKeys.length, 15)
+	for (const removed of ['dizzy', 'sleep', 'dance']) {
+		assert.ok(!motionKeys.includes(removed), `removed motion should not exist in manifest: ${removed}`)
+	}
+	const sitPart = manifest.parts.find(part => part.id === 'sit_full')
+	assert.ok(sitPart, 'missing calibrated sit_full part')
+	assert.deepEqual(sitPart.box, [12.26, 3.52, 231.49, 253.3])
 
 	for (const part of manifest.parts) {
 		const full = path.join(rigDir, part.file)
 		assert.ok(fs.existsSync(full), `missing rig part: ${part.file}`)
 		assert.ok(fs.statSync(full).size > 0, `empty rig part: ${part.file}`)
+	}
+	for (const scheme of manifest.schemes) {
+		if (!scheme.dir) continue
+		for (const part of manifest.parts) {
+			const full = path.join(rigDir, scheme.dir, part.file)
+			assert.ok(fs.existsSync(full), `missing scheme part: ${scheme.dir}${part.file}`)
+			assert.ok(fs.statSync(full).size > 0, `empty scheme part: ${scheme.dir}${part.file}`)
+		}
 	}
 	for (const expr of Object.values(manifest.expressions)) {
 		const full = path.join(rigDir, expr.file)

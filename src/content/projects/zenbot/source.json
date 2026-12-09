@@ -1,0 +1,11 @@
+{
+  "repository": "https://github.com/17hwliao/zebot",
+  "branch": "main",
+  "revision": "786ee1ef583d57e8613343dc27097d363c8e40f0",
+  "readmePath": "README.md",
+  "logoPath": "assets/mark-light.svg",
+  "fork": false,
+  "parent": null,
+  "license": "GPL-3.0-only",
+  "importedAt": "2026-12-07"
+}

@@ -1,8 +1,12 @@
 import { ZENBOT_RIG_MOTION_SPECS } from '../zenbot/runtime/characters/zenbot-rig-motions.js'
+import { ZENBOT_MOTION_IDS } from '../zenbot/runtime/characters/zenbot-manifest.js'
+
+const ALLOWED_MOTIONS = new Set(ZENBOT_MOTION_IDS)
 
 // The source rig accepts hop as crouch/jumpV, and one-shot time is local to
 // the action. Reusing walk modeT skips the wind-up and landing entirely.
 export function companionAction(kind, elapsed) {
+	if (!ALLOWED_MOTIONS.has(kind)) return null
 	const spec = ZENBOT_RIG_MOTION_SPECS[kind]
 	if (!spec) return null
 	const time = Math.max(0, elapsed)

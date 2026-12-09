@@ -99,6 +99,10 @@ export function ProjectReadme({ markdown, source, logo }: { markdown: string; so
 				if (/shields\.io|badge|codecov|trendshift|star-history/i.test(src)) return <span className='readme-badge'>{node.attribs.alt || '仓库徽章'}</span>
 				const localMedia: Record<string, string> = {
 					[source.logoPath]: logo,
+					'docs/zenbot/zenbot-skins-preview.png': '/images/projects/zenbot-skins-preview.png',
+					'assets/github-cover-light.svg': '/images/projects/zelife-github-cover-light.svg',
+					'assets/zelife-cover.png': '/images/projects/showcase/zelife-working-cover.png',
+					'assets/zelife-icon.png': '/images/projects/zelife-icon.png',
 					'docs/mkdocs/assets/gif/agui/report.gif': '/images/projects/trpc-report.gif',
 					'docs/mkdocs/assets/img/component_architecture.svg': '/images/projects/trpc-architecture.svg'
 				}

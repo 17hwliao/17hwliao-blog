@@ -1,5 +1,95 @@
 [
 	{
+		"slug": "zamap",
+		"name": "Zamap",
+		"kind": "单机 Agent 网关",
+		"positioning": "纯 Go 单文件本机 AI-Agent 统一网关与控制面工作台",
+		"description": "在单机零外部服务依赖下，通过不可变快照路由、四协议互转、103+ Agent 无损配置、隐私脱敏、资源库与内置 MCP，统一编排本机 AI-Agent 工作流。",
+		"tags": [
+			"Go",
+			"AI Gateway",
+			"MCP",
+			"SQLite"
+		],
+		"year": 2026,
+		"image": "/images/projects/zamap.svg",
+		"url": "/projects/zamap",
+		"github": "https://github.com/17hwliao/zamap",
+		"readme": "https://github.com/17hwliao/zamap/blob/main/README.md"
+	},
+	{
+		"slug": "zenbot",
+		"name": "Zenbot",
+		"kind": "桌面 AI 桌宠",
+		"positioning": "以桌面人物为入口的单机袖珍 Electron AI 桌宠",
+		"description": "面向个人桌面的轻量 Electron 桌宠：19 分件 WebGL Rig 与 7 套配色热切换、本地 API Key 图文对话、对话式 15 动作触发与单屏低开销常驻。",
+		"tags": [
+			"Electron",
+			"WebGL",
+			"Desktop Pet",
+			"Local-First"
+		],
+		"year": 2026,
+		"image": "/images/projects/zenbot.svg",
+		"url": "/projects/zenbot",
+		"github": "https://github.com/17hwliao/zebot",
+		"readme": "https://github.com/17hwliao/zebot/blob/main/README.md"
+	},
+	{
+		"slug": "ai-help-chat",
+		"name": "AI Help Chat（星音）",
+		"kind": "双端 AI 聊天助手",
+		"positioning": "面向 QQ / 微信的 Windows + Android 本地隐私优先回复助手 · v0.1.0",
+		"description": "只读取用户显式选中的单一会话，生成多种人格与风格的候选回复供人工确认，绝不自动发送消息；支持 PC UIA 语义填入、Android 独立原生通知归并与局域网 AES-GCM 历史直连。",
+		"tags": [
+			"Python",
+			"PySide6",
+			"Android",
+			"Local-First"
+		],
+		"year": 2026,
+		"image": "/images/projects/ai-help-chat.svg",
+		"url": "/projects/ai-help-chat",
+		"github": "https://github.com/202-TM/ai_help_chat",
+		"readme": "https://github.com/202-TM/ai_help_chat/blob/main/README.md"
+	},
+	{
+		"slug": "zelife",
+		"name": "zelife",
+		"kind": "Android 生活管理应用",
+		"positioning": "zelife · 柔和极简的本地优先 Android 个人生活管理应用",
+		"description": "面向个人日常管理的原生 Android 应用（Kotlin + Jetpack Compose）：精确到分钟的原生闹钟提醒、多账户记账与 AI/本地智能财报、AndroidKeyStore 硬件加密密码本、睡眠节律与端侧离线中文语音路由。",
+		"tags": [
+			"Kotlin",
+			"Jetpack Compose",
+			"Android",
+			"Local-First"
+		],
+		"year": 2026,
+		"image": "/images/projects/zelife.svg",
+		"url": "/projects/zelife",
+		"github": "https://github.com/17hwliao/zelife",
+		"readme": "https://github.com/17hwliao/zelife/blob/main/README.md"
+	},
+	{
+		"slug": "skill",
+		"name": "Skill",
+		"kind": "AI Agent 技能体系",
+		"positioning": "个人 AI Agent 跨宿主 Skill 工程体系",
+		"description": "一套轻量、模块化、跨宿主（Codex / Claude Code / Antigravity / Orca）的个人 AI Agent 技能套件，统一整合 stage-pilot、zeview、frontend-core/personal-frontend 与 spec-and-dispatch 编排闭环。",
+		"tags": [
+			"Agent Skill",
+			"Codex",
+			"Claude Code",
+			"Orca"
+		],
+		"year": 2026,
+		"image": "/images/projects/skill.svg",
+		"url": "/projects/skill",
+		"github": "https://github.com/17hwliao/stage-pilot",
+		"readme": "https://github.com/17hwliao/stage-pilot/blob/main/README.md"
+	},
+	{
 		"slug": "trpc-agent-go",
 		"name": "tRPC-Agent-Go",
 		"kind": "Agent 框架",
@@ -57,12 +147,12 @@
 		"slug": "zenix",
 		"name": "Zenix",
 		"kind": "桌面 / 移动应用",
-		"positioning": "属于自己的音乐空间",
-		"description": "面向 Windows 与 Android 的个性化音乐播放器，以贴纸、轨道和列表组织音乐，支持自定义源、本地曲库与歌词。",
+		"positioning": "属于自己的音乐空间 · 黄金多源聚合、个人 K 歌台与 Zenbot 陪伴",
+		"description": "面向 Windows 与 Android 的个性化音乐播放器：以贴纸、轨道与列表组织本地/黄金多源聚合曲库，内置黑红 Neon 个人 K 歌台与局域网红蓝 PK（Spleeter FP16 + SwiftF0），并集成 19 分件 7 配色防误触 Zenbot 陪伴小人。",
 		"tags": [
 			"Electron",
 			"Android",
-			"音乐",
+			"K歌 / 红蓝PK",
 			"本地优先"
 		],
 		"year": 2026,

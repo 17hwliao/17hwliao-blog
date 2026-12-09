@@ -1,7 +1,7 @@
 import articleIndex from '../../../public/blogs/index.json'
 import projectIndex from '../../app/projects/list.json'
 
-export type ZenbotGuideMotion = 'wave' | 'happyNod' | 'shyPeek' | 'spin' | 'hop' | 'dance'
+export type ZenbotGuideMotion = 'wave' | 'happyNod' | 'shyPeek' | 'spin' | 'hop'
 
 export type GuideChoice = {
 	id: string
@@ -45,7 +45,7 @@ const guides: Record<string, PageGuide> = {
 			{
 				id: 'work',
 				label: '想看看做过的项目',
-				text: '可以先看看 SQL Sentinel、AgentMesh、TableCard 和 Zenix。项目页放着介绍、运行画面、实现记录和仓库链接。',
+				text: '可以先看看 Zamap、Zenbot、AI Help Chat（星音）、zelife、Skill、SQL Sentinel、AgentMesh、TableCard 和 Zenix。项目页放着介绍、运行画面、实现记录和仓库链接。',
 				links: [{ href: '/projects', label: '去看项目' }],
 				motion: 'happyNod'
 			},
@@ -279,6 +279,131 @@ const guides: Record<string, PageGuide> = {
 }
 
 const projectGuides: Record<string, PageGuide> = {
+	zamap: {
+		title: '聊聊 Zamap',
+		greeting: '这里是 Zamap，博主做的纯 Go 单文件本机 AI-Agent 统一网关与控制面工作台。想先看哪一块？',
+		choices: [
+			{
+				id: 'purpose',
+				label: 'Zamap 解决什么问题？',
+				text: '在零外部服务依赖（无 MySQL、Redis、Node.js、Docker、CGO）下，把本机 103+ AI-Agent、四协议模型服务商、11 种路由策略、隐私脱敏、资源库与内置 7 工具 MCP 收拢到同一个控制面和数据面里。'
+			},
+			{
+				id: 'architecture',
+				label: '控制面和数据面怎么隔离？',
+				text: '管理台强制绑定 127.0.0.1 loopback 并校验 Origin/CSRF，变更写入本地 SQLite（凭据 AES-256-GCM 加密）后原子编译不可变 Snapshot；数据面热路径只读快照，隐私脱敏采用 fail-closed 语义。',
+				motion: 'happyNod'
+			},
+			{
+				id: 'compare',
+				label: '和 AgentMesh 有什么区别？',
+				text: 'AgentMesh 面向多租户服务端 LLM 网关与配额结算；Zamap 专注开发者单机多 Agent 工作流，编译为单文件二进制，自带 CLI、8 面板 TUI 和 12 页黑红 Neon Web 工作台。',
+				links: [{ href: '/projects/agentmesh', label: '对比 AgentMesh' }]
+			},
+			contact
+		]
+	},
+	zenbot: {
+		title: '聊聊 Zenbot',
+		greeting: '嗨，这就是我的本体项目 Zenbot！以桌面人物为入口的单机袖珍 Electron AI 桌宠，想了解哪一块？',
+		choices: [
+			{
+				id: 'rig',
+				label: '19 分件和 7 套配色是怎么做的？',
+				text: '采用 19 分件 WebGL Rig（含校准坐姿图）+ 19 表情 + 15 个可用动作，并支持极光蓝、绯红 Neon、赤陶、紫韵、玫红橙、暗夜纯黑、银白 7 套配色热切换，点我对话面板里也能直接换色哦！',
+				motion: 'spin'
+			},
+			{
+				id: 'chat',
+				label: '桌宠怎么接入 AI 对话？',
+				text: '支持 12 个本地服务商预设（OpenAI 兼容、Anthropic、Gemini、DeepSeek、Ollama 等），API Key 经 Electron safeStorage 加密存本机，AI 还能通过 pet_action 触发动作。',
+				motion: 'happyNod'
+			},
+			{
+				id: 'cleanup',
+				label: '为什么移除了部分旧动作？',
+				text: '最新版本清理了存在视觉缺陷的 dizzy、sleep、dance 三个动作和旧角色包，聚焦 Zenbot 单一原创角色与 195/195 全绿测试，稳定性更高。',
+				motion: 'wave'
+			},
+			contact
+		]
+	},
+	'ai-help-chat': {
+		title: '聊聊 AI Help Chat（星音）',
+		greeting: '这里是 AI Help Chat（星音）v0.1.0！面向 QQ / 微信的 Windows + Android 本地隐私优先回复助手，想先看哪一块？',
+		choices: [
+			{
+				id: 'safety',
+				label: '会不会自动帮我发消息？',
+				text: '绝对不会！它只读取你显式选中的单一会话与日期范围，生成 3 条候选回复供你确认；发送前自动脱敏，密钥只存本地加密存储，局域网共享不传 Key，不按回车也不碰转账红包。',
+				motion: 'happyNod'
+			},
+			{
+				id: 'dual-client',
+				label: 'PC 和 Android 怎么联动？',
+				text: 'PC 端支持独立子进程 UIA 语义填入（已跑通 QQ NT 独立窗，微信 4.x 安全中止提示复制粘贴）；Android 是独立原生 App，支持通知会话归并、上下文回填，以及一键局域网 AES-GCM 导入电脑历史并在关闭免打扰后自动增量续写。',
+				motion: 'wave'
+			},
+			{
+				id: 'release',
+				label: '怎么下载 v0.1.0 正式版？',
+				text: 'v0.1.0 已在 GitHub Releases 提供 Windows 安装版（setup.exe）、便携版（pc-win64.zip）和 Android 9+ APK（versionCode 4），开源协议 GPL-3.0。',
+				links: [{ href: 'https://github.com/202-TM/ai_help_chat/releases/tag/v0.1.0', label: '查看 v0.1.0 Release' }],
+				motion: 'hop'
+			},
+			contact
+		]
+	},
+	zelife: {
+		title: '聊聊 zelife',
+		greeting: '这里是 zelife！博主做的柔和极简、本地优先 Android 个人生活管理应用，想先看哪一块？',
+		choices: [
+			{
+				id: 'modules',
+				label: 'zelife 包含哪些核心模块？',
+				text: '聚合五大模块：今日总览 Bento Grid（支持一键 ¥ **** 隐私打码）、AlarmManager 精确到分钟的原生闹钟提醒、多账户事务记账与智能财报导入导出、AndroidKeyStore 硬件加密密码本，以及睡眠节律打卡。',
+				motion: 'happyNod'
+			},
+			{
+				id: 'voice-ai',
+				label: '端侧离线语音和 AI 路由怎么配合？',
+				text: '内置 Sherpa-ONNX（paraformer-zh-small int8）硬件麦克风直录直转与中文口语数字归一化，日常高频记账和提醒本地 0ms 极速直出；复杂长句和微信/支付宝财报导入支持 DeepSeek / OpenAI 兼容 API 兜底，预览确认后再落库。',
+				motion: 'wave'
+			},
+			{
+				id: 'security',
+				label: '密码本和财务数据怎么保障安全？',
+				text: '全部数据留在本地 SQLite 且禁用系统云备份（allowBackup=false）；密码本采用 AndroidKeyStore AES-256-GCM 逐条随机 IV 加密，支持生物识别解锁、切后台自动上锁与 30 秒自动清空剪贴板；导出的 .zelife.json 财报附带 SHA-256 防篡改校验。',
+				motion: 'hop'
+			},
+			contact
+		]
+	},
+	skill: {
+		title: '聊聊 Skill 技能体系',
+		greeting: '这里是博主的跨宿主 AI Agent Skill 工程体系！统一收拢了研发阶段推进、轻量代码审查、前端规范与多 Agent 派发闭环，想了解哪一块？',
+		choices: [
+			{
+				id: 'modules',
+				label: 'Skill 体系包含哪四大组成？',
+				text: '统一整合四大核心模块：stage-pilot（v1.3.2，阶段推进与跨会话交接，59 项单测）、zeview / light-code-review（v2.3.0，分级审查与 GitHub 5 态发现对账）、Zyntax（frontend-core v1.0.0 与 personal-frontend v2.1.1 工程/视觉解耦）以及 spec-and-dispatch（Antigravity + Orca 主控规划派发闭环）。',
+				motion: 'happyNod'
+			},
+			{
+				id: 'hosts',
+				label: '支持哪些宿主、怎么避免污染？',
+				text: '已完成 Codex（~/.codex/skills）、Claude Code（~/.claude/skills）与 Antigravity（~/.gemini/config/skills）三端装配与独立状态隔离；零第三方依赖（仅 PowerShell + Python 标准库），遵循渐进式披露按需加载。',
+				motion: 'wave'
+			},
+			{
+				id: 'dispatch',
+				label: 'spec-and-dispatch 怎么实现闭环？',
+				text: '主控 Agent 负责调研、选型并输出极细任务书，通过 orca CLI 自动派发给工作区配置的执行 Agent 落地代码与测试，验收通过后自动完成执行侧与主控侧的双侧临时垃圾回收。',
+				motion: 'hop'
+			},
+			contact
+		]
+	},
 	'sql-sentinel': {
 		title: '聊聊 SQL Sentinel',
 		greeting: '这里是 SQL Sentinel。想先看 SQL 诊断思路，还是它的实现记录？',
@@ -315,14 +440,23 @@ const projectGuides: Record<string, PageGuide> = {
 	},
 	zenix: {
 		title: '聊聊 Zenix',
-		greeting: '这是 Zenix 音乐软件项目。想看看它的界面与设计吗？',
+		greeting: '这是 Zenix 音乐软件项目，最新升级了黄金多源聚合、黑红 Neon 个人 K 歌台/红蓝 PK，还有全量对齐的我 Zenbot！',
 		choices: [
-			{ id: 'purpose', label: 'Zenix 是什么？', text: '它是博主做的 Windows 与 Android 音乐应用，探索本地曲库、自定义源、歌词和不同的音乐浏览方式。' },
-			{ id: 'appearance', label: '想看看软件画面', text: '这个页面留着播放器的实际运行画面，可以点图查看细节，继续往下也能看到实现说明。' },
+			{
+				id: 'purpose',
+				label: 'Zenix 最新升级了哪些能力？',
+				text: '除了多视图本地曲库，最新一轮加入了动态多源聚合黄金预设与自愈缓存、黑红 Neon 个人 K 歌台（Spleeter FP16 + SwiftF0 本地音高分析，20/20 批测 100% 通过均值 14.55s/首）以及支持单行邀请链接快加的局域网红蓝 PK。'
+			},
+			{
+				id: 'appearance',
+				label: '想看看 K 歌台和实机画面',
+				text: '页面里已经补齐了 PC 宽屏双栏舞台、伴奏音高表生成进度、专注演唱音高轨和 390px 移动端实机截屏，可以点图放大看细节。',
+				motion: 'happyNod'
+			},
 			{
 				id: 'zenbot',
-				label: 'Zenbot 和星音是什么关系？',
-				text: '星音来自 Zenix 音乐应用；而我 Zenbot 是博主在袖珍桌宠项目里验收的 18 部件骨骼新伙伴，现在迁移到博客底部陪你边走边逛啦！',
+				label: '应用里的 Zenbot 有什么优化？',
+				text: '应用内 Zenbot 小人已经彻底移除旧鲸鱼娘和 dizzy/sleep/dance 缺陷动作，全量对齐 19 分件 Rig（含校准坐姿图）与 7 套配色热切换，外层透明区完全穿透，只保留核心头部与躯干热区，逛歌单点按钮再也不会误触啦！',
 				motion: 'wave'
 			},
 			contact
