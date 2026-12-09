@@ -4,7 +4,7 @@
 // Original MIT notice: LICENSES/astro-bento-portfolio-MIT.txt.
 import '@/styles/reference-pages.css'
 
-import { useEffect, useRef, type CSSProperties } from 'react'
+import { useCallback, useEffect, useRef, useState, type CSSProperties } from 'react'
 import { usePathname, useRouter } from 'next/navigation'
 import Link from 'next/link'
 import { CARD_HOVER, play } from '@/lib/sound'
@@ -12,6 +12,7 @@ import { BUTTON_FRAME } from '@/lib/reference-button-frame'
 import { GithubStarHint } from './github-star-hint'
 import { appPath } from '@/lib/base-path'
 import { referenceBackTarget } from '@/lib/reference-back'
+import { BootTerminal, hasBootedThisSession, markBootComplete, shouldRunBootTerminal } from './boot-terminal'
 
 export function navigateWithTransition(href: string) {
 	window.dispatchEvent(new CustomEvent('bento:navigate', { detail: href }))
@@ -34,6 +35,14 @@ export function ReferenceExperience() {
 	const overlay = useRef<HTMLDivElement>(null)
 	const controller = useRef<{ reveal: () => Promise<void> } | null>(null)
 	const previousPath = useRef(pathname)
+	const [bootVisible, setBootVisible] = useState(false)
+	const completeBoot = useCallback(() => {
+		markBootComplete()
+		setBootVisible(false)
+		window.dispatchEvent(new Event('grid:reveal-start'))
+		document.documentElement.classList.add('grid-revealed')
+		window.dispatchEvent(new Event('grid:revealed'))
+	}, [])
 	useEffect(() => {
 		const layer = overlay.current!
 		let cells: HTMLDivElement[] = []
@@ -135,11 +144,9 @@ export function ReferenceExperience() {
 		}
 		build()
 		theme()
-		cells.forEach(cell => {
-			cell.style.opacity = '1'
-		})
 		const initialFrame = requestAnimationFrame(() => {
-			void reveal(0.55)
+			if (shouldRunBootTerminal({ reducedMotion: reduced.matches, alreadyBooted: hasBootedThisSession() })) setBootVisible(true)
+			else completeBoot()
 		})
 		const navigate = async (href: string) => {
 			if (navigating) return
@@ -188,7 +195,7 @@ export function ReferenceExperience() {
 		}
 		const hover = (event: PointerEvent) => {
 			const element = event.target instanceof Element ? event.target.closest('a,button,.card,.project-row,.archive-article') : null
-			if (!element || element.closest('.bento-card') || (event.relatedTarget instanceof Node && element.contains(event.relatedTarget))) return
+			if (!element || element.closest('.bento-card,[data-button-tick-scope]') || (event.relatedTarget instanceof Node && element.contains(event.relatedTarget))) return
 			play(CARD_HOVER)
 		}
 		const pop = () => {
@@ -222,7 +229,7 @@ export function ReferenceExperience() {
 			window.removeEventListener('bento:navigate', request)
 			window.removeEventListener('resize', resize)
 		}
-	}, [router])
+	}, [router, completeBoot])
 	useEffect(() => {
 		if (previousPath.current === pathname) return
 		previousPath.current = pathname
@@ -230,6 +237,7 @@ export function ReferenceExperience() {
 	}, [pathname])
 	return (
 		<>
+			{bootVisible && <BootTerminal onComplete={completeBoot} />}
 			<div id='grid-transition' ref={overlay} aria-hidden='true' />
 			{pathname === '/' && <GithubStarHint />}
 		</>

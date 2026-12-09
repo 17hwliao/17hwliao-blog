@@ -1,385 +1,183 @@
 'use client'
 
-import { PageIntro } from '@/components/page-intro'
-
-import { useState, useEffect, useRef } from 'react'
-import { motion } from 'motion/react'
+import '@/styles/clock-studio.css'
+import { useEffect, useRef, useState } from 'react'
 import { Play, Pause, RotateCcw } from 'lucide-react'
-import { cn } from '@/lib/utils'
+import { PageIntro } from '@/components/page-intro'
+import { AmbientAudio, type AmbientChannel } from '@/lib/ambient-audio'
+import { FOCUS_DURATIONS, formatFocusTime, nextFocusPhase, type FocusPhase } from '@/lib/focus-state'
+import { useButtonTick } from '@/hooks/use-button-tick'
 
-type TimerMode = 'stopwatch' | 'timer'
-
+type TimerMode = 'stopwatch' | 'timer' | 'pomodoro'
+const CHANNELS: { id: AmbientChannel; label: string; detail: string }[] = [
+	{ id: 'rain', label: '细雨', detail: '轻柔雨幕 · 高频白噪' },
+	{ id: 'ocean', label: '深海', detail: '缓慢潮汐 · 低频底噪' },
+	{ id: 'drone', label: '柔和铺底', detail: '双音微失谐 · 专注陪伴' }
+]
+const PHASE_LABELS: Record<FocusPhase, string> = { focus: '专注', 'short-break': '短休息', 'long-break': '长休息' }
+function formatElapsed(ms: number) {
+	const total = Math.floor(ms / 1000)
+	const hours = Math.floor(total / 3600)
+	return `${hours ? String(hours).padStart(2, '0') + ':' : ''}${String(Math.floor(total / 60) % 60).padStart(2, '0')}:${String(total % 60).padStart(2, '0')}.${String(Math.floor(ms % 1000 / 10)).padStart(2, '0')}`
+}
 export default function ClockPage() {
-	const [mode, setMode] = useState<TimerMode>('stopwatch')
-	const [stopwatchTime, setStopwatchTime] = useState(0)
-	const [timerTime, setTimerTime] = useState(0)
-	const [timerInput, setTimerInput] = useState({ hours: 0, minutes: 0, seconds: 0 })
-	const [isRunning, setIsRunning] = useState(false)
+	const studio = useRef<HTMLDivElement>(null)
+	useButtonTick(studio)
+	const [mode, setMode] = useState<TimerMode>('pomodoro')
+	const [stopwatch, setStopwatch] = useState(0)
+	const [timer, setTimer] = useState(0)
+	const [input, setInput] = useState({ hours: 0, minutes: 5, seconds: 0 })
+	const [running, setRunning] = useState(false)
 	const [laps, setLaps] = useState<number[]>([])
-	const intervalRef = useRef<number | null>(null)
-	const startTimeRef = useRef<number | null>(null)
-	const pausedTimeRef = useRef<number>(0)
-	const initialTimerTimeRef = useRef<number>(0)
-	const stopwatchTimeRef = useRef<number>(0)
-	const timerTimeRef = useRef<number>(0)
-
-	// Sync refs with state
-	stopwatchTimeRef.current = stopwatchTime
-	timerTimeRef.current = timerTime
-
+	const [phase, setPhase] = useState<FocusPhase>('focus')
+	const [completed, setCompleted] = useState(0)
+	const [remaining, setRemaining] = useState(FOCUS_DURATIONS.focus)
+	const [goal, setGoal] = useState('')
+	const [notice, setNotice] = useState('准备好后，给自己一段专注时间。')
+	const anchor = useRef<{ at: number; value: number } | null>(null)
+	const [volumes, setVolumes] = useState<Record<AmbientChannel, number>>({ rain: 0.35, ocean: 0, drone: 0 })
+	const [playing, setPlaying] = useState(false)
+	const [audioPending, setAudioPending] = useState(false)
+	const [audioError, setAudioError] = useState('')
+	const engine = useRef<AmbientAudio | null>(null)
+	const audioBusy = useRef(false)
+	const alive = useRef(false)
+	const playingRef = useRef(false)
+	const canvas = useRef<HTMLCanvasElement>(null)
 	useEffect(() => {
-		if (isRunning) {
-			const now = performance.now()
-			if (startTimeRef.current === null) {
-				// Starting fresh
-				startTimeRef.current = now
-				if (mode === 'timer') {
-					initialTimerTimeRef.current = timerTimeRef.current
-				}
-			} else {
-				// Resuming from pause
-				if (mode === 'stopwatch') {
-					startTimeRef.current = now - pausedTimeRef.current
-				} else {
-					startTimeRef.current = now - (initialTimerTimeRef.current - timerTimeRef.current)
-				}
-			}
-
-			const updateTime = () => {
-				const currentTime = performance.now()
-				const elapsed = currentTime - startTimeRef.current!
-
-				if (mode === 'stopwatch') {
-					setStopwatchTime(Math.floor(elapsed))
-				} else {
-					const remaining = initialTimerTimeRef.current - elapsed
-					if (remaining <= 0) {
-						setTimerTime(0)
-						setIsRunning(false)
-						startTimeRef.current = null
-						return
-					}
-					setTimerTime(Math.floor(remaining))
-				}
-
-				intervalRef.current = requestAnimationFrame(updateTime)
-			}
-
-			intervalRef.current = requestAnimationFrame(updateTime)
-		} else {
-			if (intervalRef.current !== null) {
-				cancelAnimationFrame(intervalRef.current)
-				intervalRef.current = null
-			}
-			if (startTimeRef.current !== null) {
-				if (mode === 'stopwatch') {
-					pausedTimeRef.current = stopwatchTimeRef.current
-				}
-			}
-		}
-
+		alive.current = true
+		const visibility = () => engine.current?.setMasterMuted(document.hidden || !playingRef.current)
+		document.addEventListener('visibilitychange', visibility)
 		return () => {
-			if (intervalRef.current !== null) {
-				cancelAnimationFrame(intervalRef.current)
+			alive.current = false
+			document.removeEventListener('visibilitychange', visibility)
+			engine.current?.dispose()
+			engine.current = null
+		}
+	}, [])
+	useEffect(() => {
+		if (!running || !anchor.current) return
+		const { at, value } = anchor.current
+		const tick = () => {
+			const elapsed = Math.max(0, performance.now() - at)
+			if (mode === 'stopwatch') setStopwatch(value + elapsed)
+			else {
+				const left = Math.max(0, value - elapsed)
+				if (mode === 'timer') setTimer(left)
+				else setRemaining(left)
+				if (left === 0) {
+					setRunning(false)
+					anchor.current = null
+					if (mode === 'pomodoro') {
+						const next = nextFocusPhase(phase, completed)
+						setPhase(next.phase); setCompleted(next.completed); setRemaining(next.remaining)
+						setNotice(`${PHASE_LABELS[phase]}结束。接下来是${PHASE_LABELS[next.phase]}，点击开始继续。`)
+					} else setNotice('倒计时结束。辛苦啦！')
+				}
 			}
 		}
-	}, [isRunning, mode])
-
-	const handleStartPause = () => {
-		if (mode === 'timer' && timerTime === 0) {
-			const totalMs = timerInput.hours * 3600000 + timerInput.minutes * 60000 + timerInput.seconds * 1000
-			if (totalMs <= 0) return
-			setTimerTime(totalMs)
-			initialTimerTimeRef.current = totalMs
+		const interval = setInterval(tick, 100)
+		return () => clearInterval(interval)
+	}, [running, mode, phase, completed])
+	useEffect(() => {
+		const node = canvas.current
+		const context = node?.getContext('2d')
+		if (!node || !context) return
+		let raf = 0
+		const reduced = window.matchMedia('(prefers-reduced-motion: reduce)')
+		const data = new Uint8Array(512)
+		const draw = () => {
+			const width = node.clientWidth
+			const height = node.clientHeight
+			const dpr = Math.min(2, window.devicePixelRatio || 1)
+			if (node.width !== Math.round(width * dpr) || node.height !== Math.round(height * dpr)) { node.width = Math.round(width * dpr); node.height = Math.round(height * dpr) }
+			context.setTransform(dpr, 0, 0, dpr, 0, 0)
+			context.clearRect(0, 0, width, height)
+			data.fill(128)
+			if (playing && !document.hidden) engine.current?.getWaveform(data)
+			context.strokeStyle = getComputedStyle(node).getPropertyValue('--primary-500').trim() || '#e63946'
+			context.lineWidth = 1.5
+			context.beginPath()
+			for (let i = 0; i < data.length; i++) {
+				const x = i / (data.length - 1) * width
+				const y = height / 2 + (data[i] - 128) / 128 * height * 0.42
+				if (i === 0) context.moveTo(x, y); else context.lineTo(x, y)
+			}
+			context.stroke()
 		}
-		if (!isRunning) {
-			startTimeRef.current = null
+		const loop = () => { draw(); raf = requestAnimationFrame(loop) }
+		const refresh = () => {
+			cancelAnimationFrame(raf); draw()
+			if (playing && !reduced.matches && !document.hidden) raf = requestAnimationFrame(loop)
 		}
-		setIsRunning(prev => !prev)
+		refresh()
+		reduced.addEventListener('change', refresh)
+		document.addEventListener('visibilitychange', refresh)
+		window.addEventListener('resize', refresh)
+		return () => { cancelAnimationFrame(raf); reduced.removeEventListener('change', refresh); document.removeEventListener('visibilitychange', refresh); window.removeEventListener('resize', refresh) }
+	}, [playing])
+	function switchMode(next: TimerMode) { setRunning(false); anchor.current = null; setMode(next) }
+	function startPause() {
+		if (running) { setRunning(false); anchor.current = null; return }
+		let value = mode === 'stopwatch' ? stopwatch : mode === 'timer' ? timer : remaining
+		if (mode === 'timer' && value === 0) { value = input.hours * 3600000 + input.minutes * 60000 + input.seconds * 1000; setTimer(value) }
+		if (mode !== 'stopwatch' && value <= 0) return
+		anchor.current = { at: performance.now(), value }; setRunning(true)
+		setNotice(mode === 'pomodoro' ? `${PHASE_LABELS[phase]}进行中${goal.trim() ? '：' + goal.trim() : '。'}` : '计时进行中。')
 	}
-
-	const handleReset = () => {
-		setIsRunning(false)
-		startTimeRef.current = null
-		pausedTimeRef.current = 0
-		initialTimerTimeRef.current = 0
-		if (mode === 'stopwatch') {
-			setStopwatchTime(0)
-			setLaps([])
-		} else {
-			setTimerTime(0)
-			setTimerInput({ hours: 0, minutes: 0, seconds: 0 })
+	function reset() {
+		setRunning(false); anchor.current = null
+		if (mode === 'stopwatch') { setStopwatch(0); setLaps([]) }
+		else if (mode === 'timer') setTimer(0)
+		else { setPhase('focus'); setCompleted(0); setRemaining(FOCUS_DURATIONS.focus) }
+		setNotice('已重置，按自己的节奏重新开始。')
+	}
+	async function toggleAudio() {
+		if (audioBusy.current) return
+		if (playingRef.current) { playingRef.current = false; engine.current?.setMasterMuted(true); setPlaying(false); return }
+		audioBusy.current = true; setAudioPending(true); setAudioError('')
+		try {
+			if (!engine.current) engine.current = new AmbientAudio()
+			const current = engine.current
+			current.setMasterMuted(true)
+			for (const { id } of CHANNELS) current.setChannelVolume(id, volumes[id])
+			await current.resume()
+			if (!alive.current || engine.current !== current) return
+			playingRef.current = true; setPlaying(true); current.setMasterMuted(document.hidden)
+		} catch {
+			if (alive.current) { engine.current?.dispose(); engine.current = null; setAudioError('环境音未能启动，请再次点击播放，或换用支持 Web Audio 的浏览器。') }
+		} finally {
+			audioBusy.current = false
+			if (alive.current) setAudioPending(false)
 		}
 	}
-
-	const handleLap = () => {
-		if (mode === 'stopwatch' && isRunning) {
-			setLaps(prev => [stopwatchTime, ...prev])
-		}
-	}
-
-	const formatTime = (ms: number) => {
-		const totalSeconds = Math.floor(ms / 1000)
-		const hours = Math.floor(totalSeconds / 3600)
-		const minutes = Math.floor((totalSeconds % 3600) / 60)
-		const seconds = totalSeconds % 60
-		const milliseconds = Math.floor((ms % 1000) / 10)
-
-		if (hours > 0) {
-			return `${hours.toString().padStart(2, '0')}:${minutes.toString().padStart(2, '0')}:${seconds.toString().padStart(2, '0')}.${milliseconds.toString().padStart(2, '0')}`
-		}
-		return `${minutes.toString().padStart(2, '0')}:${seconds.toString().padStart(2, '0')}.${milliseconds.toString().padStart(2, '0')}`
-	}
-
-	const displayTime = mode === 'stopwatch' ? stopwatchTime : timerTime
-	const canStart = mode === 'timer' ? timerTime > 0 || timerInput.hours > 0 || timerInput.minutes > 0 || timerInput.seconds > 0 : true
-
-	return (
-		<div className='clock-page flex flex-col items-center py-8'>
-			<PageIntro label='TIME & FOCUS' title='专注时钟' description='用秒表记录片段，或设一个倒计时。' />
-			<motion.div initial={{ opacity: 0, scale: 0.9 }} animate={{ opacity: 1, scale: 1 }} className='clock-workspace w-full space-y-6'>
-				{/* Mode Selector */}
-				<div data-ui-surface='panel' className='card relative flex gap-4 rounded-xl p-2'>
-					<motion.button
-						whileHover={{ scale: 1.02 }}
-						whileTap={{ scale: 0.98 }}
-						onClick={() => {
-							setMode('stopwatch')
-							setIsRunning(false)
-							setTimerTime(0)
-							setTimerInput({ hours: 0, minutes: 0, seconds: 0 })
-							startTimeRef.current = null
-							pausedTimeRef.current = 0
-							initialTimerTimeRef.current = 0
-						}}
-						className={cn(
-							`flex-1 rounded-xl px-4 py-3 text-sm font-medium transition-all`,
-							mode === 'stopwatch' ? 'ui-primary shadow-sm' : 'text-secondary ui-hover-accent'
-						)}>
-						秒表
-					</motion.button>
-					<motion.button
-						whileHover={{ scale: 1.02 }}
-						whileTap={{ scale: 0.98 }}
-						onClick={() => {
-							setMode('timer')
-							setIsRunning(false)
-							setStopwatchTime(0)
-							setLaps([])
-							startTimeRef.current = null
-							pausedTimeRef.current = 0
-							initialTimerTimeRef.current = 0
-						}}
-						className={cn(
-							`flex-1 rounded-xl px-4 py-3 text-sm font-medium transition-all`,
-							mode === 'timer' ? 'ui-primary shadow-sm' : 'text-secondary ui-hover-accent'
-						)}>
-						计时器
-					</motion.button>
-				</div>
-
-				<motion.div initial={{ opacity: 0, scale: 0.95 }} animate={{ opacity: 1, scale: 1 }} data-ui-surface='panel' className='card relative p-4'>
-					<div className='clock-face'>
-						<TimeDisplay time={displayTime} key={mode} />
-					</div>
-				</motion.div>
-
-				{/* Timer Input (only for timer mode when not running) */}
-				{mode === 'timer' && !isRunning && timerTime === 0 && (
-					<motion.div initial={{ opacity: 0, scale: 0.8 }} animate={{ opacity: 1, scale: 1 }} data-ui-surface='panel' className='card relative space-y-4'>
-						<div className='flex items-center justify-center gap-4'>
-							<div className='flex flex-col items-center gap-2'>
-								<label className='text-secondary text-xs'>时</label>
-								<input
-									type='number'
-									min='0'
-									max='23'
-									value={timerInput.hours}
-									onChange={e => setTimerInput({ ...timerInput, hours: Math.max(0, Math.min(23, parseInt(e.target.value) || 0)) })}
-									className='no-spinner w-20 rounded-xl border ui-soft-fill px-4 py-3 text-center text-2xl font-bold backdrop-blur-sm '
-								/>
-							</div>
-							<div className='text-secondary mt-8 text-2xl font-bold'>:</div>
-							<div className='flex flex-col items-center gap-2'>
-								<label className='text-secondary text-xs'>分</label>
-								<input
-									type='number'
-									min='0'
-									max='59'
-									value={timerInput.minutes}
-									onChange={e => setTimerInput({ ...timerInput, minutes: Math.max(0, Math.min(59, parseInt(e.target.value) || 0)) })}
-									className='no-spinner w-20 rounded-xl border ui-soft-fill px-4 py-3 text-center text-2xl font-bold backdrop-blur-sm '
-								/>
-							</div>
-							<div className='text-secondary mt-8 text-2xl font-bold'>:</div>
-							<div className='flex flex-col items-center gap-2'>
-								<label className='text-secondary text-xs'>秒</label>
-								<input
-									type='number'
-									min='0'
-									max='59'
-									value={timerInput.seconds}
-									onChange={e => setTimerInput({ ...timerInput, seconds: Math.max(0, Math.min(59, parseInt(e.target.value) || 0)) })}
-									className='no-spinner w-20 rounded-xl border ui-soft-fill px-4 py-3 text-center text-2xl font-bold backdrop-blur-sm '
-								/>
-							</div>
-						</div>
-					</motion.div>
-				)}
-
-				{/* Control Buttons */}
-				<div className='flex items-center justify-center gap-4'>
-					{mode === 'stopwatch' && (
-						<motion.button
-							whileHover={{ scale: 1.05 }}
-							whileTap={{ scale: 0.95 }}
-							onClick={handleLap}
-							disabled={!isRunning}
-							className='flex h-16 w-16 items-center justify-center rounded-full border ui-soft-fill text-sm font-medium backdrop-blur-sm transition-all ui-hover-fill disabled:cursor-not-allowed disabled:opacity-50'>
-							计次
-						</motion.button>
-					)}
-					<motion.button
-						whileHover={{ scale: 1.05 }}
-						whileTap={{ scale: 0.95 }}
-						aria-label={isRunning ? '暂停计时' : '开始计时'}
-						onClick={handleStartPause}
-						disabled={!canStart}
-						className={`flex h-20 w-20 items-center justify-center rounded-full shadow-lg transition-all disabled:cursor-not-allowed disabled:opacity-50 ${
-							isRunning ? 'ui-secondary' : 'ui-primary'
-						}`}>
-						{isRunning ? <Pause className='h-8 w-8' /> : <Play className='h-8 w-8' />}
-					</motion.button>
-					<motion.button
-						whileHover={{ scale: 1.05 }}
-						whileTap={{ scale: 0.95 }}
-						aria-label='重置计时' onClick={handleReset}
-						disabled={isRunning && mode === 'stopwatch'}
-						className='flex h-16 w-16 items-center justify-center rounded-full border ui-soft-fill backdrop-blur-sm transition-all ui-hover-fill disabled:cursor-not-allowed disabled:opacity-50'>
-						<RotateCcw className='h-5 w-5' />
-					</motion.button>
-				</div>
-
-				{mode === 'stopwatch' && laps.length > 0 && (
-					<div className='grid grid-cols-3 gap-3'>
-						{laps.map((lap, index) => (
-							<motion.div
-								layout
-								initial={{ opacity: 0, scale: 0.6 }}
-								animate={{ opacity: 1, scale: 1 }}
-								key={lap}
-								className='bg-card flex items-center justify-center rounded-2xl px-6 py-4'>
-								<span className='font-mono text-sm font-medium'>
-									<span className='text-secondary'>{laps.length - index}.</span> {formatTime(lap)}
-								</span>
-							</motion.div>
-						))}
-					</div>
-				)}
-			</motion.div>
+	const display = mode === 'pomodoro' ? formatFocusTime(remaining) : formatElapsed(mode === 'stopwatch' ? stopwatch : timer)
+	const canStart = mode !== 'timer' || timer > 0 || input.hours + input.minutes + input.seconds > 0
+	const cycleProgress = completed % 4 || (completed > 0 && phase === 'long-break' ? 4 : 0)
+	return <div ref={studio} data-button-tick-scope className='clock-page stw-studio'>
+		<PageIntro label='STW / TIME & FOCUS' title='STW 专注工作台' description='留一点时间给当下。25 分钟专注，一场细雨，或只是安静计时。' />
+		<div className='stw-layout'>
+			<section className='bento-card stw-timer' aria-label='专注计时'>
+				<div className='stw-modes' role='group' aria-label='计时模式'>{([['pomodoro', '番茄钟'], ['stopwatch', '秒表'], ['timer', '倒计时']] as const).map(([id, label]) => <button type='button' key={id} aria-pressed={mode === id} onClick={() => switchMode(id)}>{label}</button>)}</div>
+				<div className='stw-phase'>{mode === 'pomodoro' ? `${PHASE_LABELS[phase]} / ${phase === 'focus' ? '25' : phase === 'short-break' ? '05' : '15'} MIN` : mode === 'stopwatch' ? '记录每个片段' : '给这一刻设个期限'}</div>
+				<div className='stw-time' role='timer' aria-label={display}>{display}</div>
+				{mode === 'pomodoro' && <>
+					<div className='stw-dots' aria-label={`已完成 ${completed} 段专注，本轮 ${cycleProgress} / 4`}>{[0,1,2,3].map(i => <span key={i} className={i < cycleProgress ? 'is-complete' : ''} />)}<small>每 4 段专注，长休 15 分钟</small></div>
+					<label className='stw-goal'>这段时间，想完成什么？<input value={goal} maxLength={120} onChange={event => setGoal(event.target.value)} placeholder='例如：读完一篇笔记，或完成一个小功能' /></label>
+				</>}
+				{mode === 'timer' && !running && timer === 0 && <div className='stw-duration'>{(['hours','minutes','seconds'] as const).map((unit, i) => <label key={unit}>{['时','分','秒'][i]}<input type='number' min={0} max={i === 0 ? 23 : 59} value={input[unit]} onChange={event => setInput({ ...input, [unit]: Math.max(0, Math.min(i === 0 ? 23 : 59, Number(event.target.value) || 0)) })} /></label>)}</div>}
+				<div className='stw-controls'><button type='button' className='stw-primary' onClick={startPause} disabled={!canStart}>{running ? <Pause size={16} /> : <Play size={16} />}{running ? '暂停' : '开始'}</button><button type='button' onClick={reset}><RotateCcw size={15} />重置</button>{mode === 'stopwatch' && <button type='button' disabled={!running} onClick={() => setLaps(previous => [stopwatch, ...previous].slice(0, 100))}>计次</button>}</div>
+				<p className='stw-notice' role='status'>{notice}</p>
+				{mode === 'stopwatch' && laps.length > 0 && <ol className='stw-laps' aria-label='秒表计次'>{laps.map((lap, i) => <li key={laps.length - i}><span>第 {laps.length - i} 次</span><time>{formatElapsed(lap)}</time></li>)}</ol>}
+			</section>
+			<section className='bento-card stw-mixer' aria-label='环境音混音器'>
+				<header><div><span className='stw-eyebrow'>AMBIENT / LIVE</span><h2>调一段自己的背景声</h2></div><button type='button' disabled={audioPending} aria-busy={audioPending} aria-pressed={playing} onClick={() => void toggleAudio()}>{audioPending ? '启动中' : playing ? '静音' : '播放'}</button></header>
+				<p className='stw-helper'>三路声音独立混合。点击播放开启，离开本页即停止。</p>
+				<div className='stw-scope'><canvas ref={canvas} aria-label='环境音实时波形' role='img' /><span>{playing ? '正在合成 · 实时波形' : '静音 · 等待播放'}</span></div>
+				<div className='stw-channels'>{CHANNELS.map(channel => <label key={channel.id} className='stw-channel'><span><strong>{channel.label}</strong><small>{channel.detail}</small></span><output>{Math.round(volumes[channel.id] * 100)}%</output><input type='range' min={0} max={1} step={0.01} value={volumes[channel.id]} aria-label={`${channel.label}音量`} onChange={event => { const value = Number(event.target.value); setVolumes(previous => ({ ...previous, [channel.id]: value })); engine.current?.setChannelVolume(channel.id, value) }} /></label>)}</div>
+				{audioError && <p className='stw-audio-error' role='alert'>{audioError}</p>}
+				<p className='stw-helper'>细雨、潮汐和柔和低音。滑到 0 即关闭该路；页面隐藏时自动静音。</p>
+			</section>
 		</div>
-	)
-}
-
-interface TimeDisplayProps {
-	time: number
-}
-
-function TimeDisplay({ time }: TimeDisplayProps) {
-	const totalSeconds = Math.floor(time / 1000)
-	const hours = Math.floor(totalSeconds / 3600)
-	const minutes = Math.floor((totalSeconds % 3600) / 60)
-	const seconds = totalSeconds % 60
-	const milliseconds = Math.floor((time % 1000) / 10)
-
-	const hoursStr = hours.toString().padStart(2, '0')
-	const minutesStr = minutes.toString().padStart(2, '0')
-	const secondsStr = seconds.toString().padStart(2, '0')
-	const millisecondsStr = milliseconds.toString().padStart(2, '0')
-
-	return (
-		<div className='clock-value flex items-center justify-center gap-1.5'>
-			{hours > 0 && (
-				<>
-					<SevenSegmentDigit value={parseInt(hoursStr[0])} />
-					<SevenSegmentDigit value={parseInt(hoursStr[1])} />
-					<Colon />
-				</>
-			)}
-			<SevenSegmentDigit value={parseInt(minutesStr[0])} />
-			<SevenSegmentDigit value={parseInt(minutesStr[1])} />
-			<Colon />
-			<SevenSegmentDigit value={parseInt(secondsStr[0])} />
-			<SevenSegmentDigit value={parseInt(secondsStr[1])} />
-			<Colon />
-			<SevenSegmentDigit value={parseInt(millisecondsStr[0])} />
-			<SevenSegmentDigit value={parseInt(millisecondsStr[1])} />
-		</div>
-	)
-}
-
-interface SevenSegmentDigitProps {
-	value: number
-	className?: string
-}
-
-function SevenSegmentDigit({ value, className }: SevenSegmentDigitProps) {
-	const segmentMap = {
-		0: [true, true, true, true, true, true, false],
-		1: [false, true, true, false, false, false, false],
-		2: [true, true, false, true, true, false, true],
-		3: [true, true, true, true, false, false, true],
-		4: [false, true, true, false, false, true, true],
-		5: [true, false, true, true, false, true, true],
-		6: [true, false, true, true, true, true, true],
-		7: [true, true, true, false, false, false, false],
-		8: [true, true, true, true, true, true, true],
-		9: [true, true, true, true, false, true, true]
-	}
-
-	const segments = segmentMap[value as keyof typeof segmentMap] || segmentMap[0]
-	const activeColor = 'var(--color-primary)'
-	const inactiveColor = 'rgba(0, 0, 0, 0.05)'
-
-	return (
-		<svg width='29' height='52' viewBox='0 0 29 52' fill='none' xmlns='http://www.w3.org/2000/svg' className={className}>
-			<path
-				d='M4.20248 3.49482C2.82797 2.27303 3.69218 0 5.53121 0H22.6867C24.5522 0 25.4019 2.32821 23.975 3.52982L23.5791 3.86316C23.2186 4.16681 22.7623 4.33333 22.2909 4.33333H5.90621C5.41638 4.33333 4.94359 4.15358 4.57748 3.82815L4.20248 3.49482Z'
-				fill={segments[0] ? activeColor : inactiveColor}
-			/>
-			<path
-				d='M3.85122 24.13C4.16644 23.936 4.5293 23.8333 4.89942 23.8333H23.3022C23.6503 23.8333 23.9923 23.9242 24.2945 24.0969L24.5862 24.2635C25.9298 25.0313 25.9298 26.9687 24.5862 27.7365L24.2945 27.9032C23.9923 28.0758 23.6503 28.1667 23.3022 28.1667H4.89942C4.5293 28.1667 4.16644 28.064 3.85122 27.87L3.58039 27.7033C2.31131 26.9224 2.31132 25.0777 3.58039 24.2967L3.85122 24.13Z'
-				fill={segments[6] ? activeColor : inactiveColor}
-			/>
-			<path
-				d='M3.06 23.5458C1.7279 24.3784 -8.31295e-08 23.4207 -1.47217e-07 21.8498L-8.06095e-07 5.69981C-8.77526e-07 3.94893 2.09055 3.04323 3.36788 4.24073L3.70121 4.55323C4.10452 4.93133 4.33333 5.45949 4.33333 6.01231L4.33333 21.6415C4.33333 22.3311 3.97809 22.972 3.39333 23.3375L3.06 23.5458Z'
-				fill={segments[5] ? activeColor : inactiveColor}
-			/>
-			<path
-				d='M24.8497 4.25654C26.1428 3.12502 28.1667 4.04338 28.1667 5.76169L28.1667 21.8498C28.1667 23.4207 26.4388 24.3784 25.1067 23.5458L24.7734 23.3375C24.1886 22.972 23.8334 22.3311 23.8334 21.6415L23.8334 6.05336C23.8334 5.47663 24.0823 4.92798 24.5163 4.54821L24.8497 4.25654Z'
-				fill={segments[1] ? activeColor : inactiveColor}
-			/>
-			<path
-				d='M23.9259 48.6321C25.1234 49.9094 24.2177 52 22.4669 52L5.69978 52C3.9489 52 3.04321 49.9094 4.24071 48.6321L4.55321 48.2988C4.9313 47.8955 5.45947 47.6667 6.01228 47.6667L22.1544 47.6667C22.7072 47.6667 23.2353 47.8955 23.6134 48.2988L23.9259 48.6321Z'
-				fill={segments[3] ? activeColor : inactiveColor}
-			/>
-			<path
-				d='M25.1862 28.489C26.5194 27.7391 28.1667 28.7025 28.1667 30.2322L28.1667 46.6299C28.1667 48.4117 26.0124 49.3041 24.7525 48.0441L24.4191 47.7108C24.0441 47.3357 23.8334 46.827 23.8334 46.2966L23.8334 30.4197C23.8334 29.6971 24.2231 29.0308 24.8528 28.6765L25.1862 28.489Z'
-				fill={segments[2] ? activeColor : inactiveColor}
-			/>
-			<path
-				d='M3.4564 47.7859C2.21509 49.1048 4.23823e-07 48.2263 6.6133e-07 46.4152L2.79423e-06 30.1501C3.00022e-06 28.5793 1.72791 27.6216 3.06 28.4541L3.39333 28.6625C3.9781 29.028 4.33334 29.6689 4.33334 30.3585L4.33333 46.061C4.33333 46.5705 4.13891 47.0607 3.78973 47.4317L3.4564 47.7859Z'
-				fill={segments[4] ? activeColor : inactiveColor}
-			/>
-		</svg>
-	)
-}
-
-function Colon({ className }: { className?: string }) {
-	return (
-		<div className={`flex flex-col justify-center gap-2 ${className}`}>
-			<div className='bg-primary h-1.5 w-1.5' />
-			<div className='bg-primary h-1.5 w-1.5' />
-		</div>
-	)
+	</div>
 }

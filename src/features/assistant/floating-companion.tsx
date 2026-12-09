@@ -16,6 +16,7 @@ import { companionAction, shouldRoam } from './companion-motion'
 import { positionCompanion } from './companion-position'
 import { ZENBOT_RIG_MOTION_SPECS } from '@/features/zenbot/runtime/characters/zenbot-rig-motions.js'
 import { pageGuide, type GuideChoice, type ZenbotGuideMotion } from './page-guide'
+import { buildZenbotGreeting, claimVisitorGreeting, hasGreetedVisitor, recordVisitorSession, rememberVisitedPage } from './zenbot-memory'
 
 type RoamClip = 'walk' | 'idle' | 'wave' | 'look' | 'sit' | 'hop' | 'nod' | 'bow' | 'spin' | 'jump' | 'shake' | 'shiver' | 'flap' | 'turn' | 'run'
 
@@ -33,6 +34,10 @@ const ZENBOT_SKINS = [
 const EDGE_LEFT = 24
 const RIGHT_DOCK_RESERVE = 112
 const WALK_SPEED_PX_PER_SEC = 54
+
+function currentReadingTitle() {
+	return document.querySelector('main h1')?.textContent?.trim() || document.title
+}
 
 function mapGuideMotion(motion?: ZenbotGuideMotion): { gesture: RoamClip; face: string; duration: number } {
 	switch (motion) {
@@ -85,6 +90,11 @@ export function FloatingCompanion() {
 	const figureRef = useRef<ZenbotRigFigure | null>(null)
 	const panelRef = useRef<HTMLElement>(null)
 	const bubbleTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null)
+	const greetingTimers = useRef<ReturnType<typeof setTimeout>[]>([])
+	const cancelGreeting = useCallback(() => {
+		greetingTimers.current.forEach(clearTimeout)
+		greetingTimers.current = []
+	}, [])
 
 	const simRef = useRef({
 		x: 180,
@@ -94,6 +104,7 @@ export function FloatingCompanion() {
 		lastContactAt: 0,
 		gaitPhase: 0,
 		face: 'neutral',
+		faceUntil: 0,
 		talkUntil: 0,
 		gesture: null as { kind: string; startedAt: number; duration: number; face: string } | null,
 		pointerLook: [0, 0] as [number, number],
@@ -125,6 +136,7 @@ export function FloatingCompanion() {
 			simRef.current.gesture = { kind, startedAt: now, duration, face }
 			simRef.current.lastContactAt = now
 			simRef.current.face = face
+			simRef.current.faceUntil = 0
 			if (talkSeconds > 0) {
 				simRef.current.talkUntil = now + talkSeconds
 			}
@@ -151,6 +163,7 @@ export function FloatingCompanion() {
 
 	const openCompanionChat = useCallback(
 		(withGreeting = true) => {
+			cancelGreeting()
 			if (appearance && !appearance.walkerEnabled) {
 				appearance.setWalkerEnabled(true)
 			}
@@ -164,28 +177,49 @@ export function FloatingCompanion() {
 				showBubble(guide.greeting, 3800)
 			}
 		},
-		[appearance, guide.greeting, showBubble, syncPocketPosition, triggerGesture]
+		[appearance, guide.greeting, showBubble, syncPocketPosition, triggerGesture, cancelGreeting]
 	)
 
 	const closeChat = useCallback(() => {
+		cancelGreeting()
 		simRef.current.open = false
 		setOpen(false)
-	}, [])
+	}, [cancelGreeting])
 
 	useEffect(() => {
 		simRef.current.open = open
 		if (open) syncPocketPosition()
 	}, [open, syncPocketPosition])
 
-	// Route change greeting cue
+	// A session opening waits for boot completion; route changes cancel its delayed beat.
 	useEffect(() => {
 		setSelection(null)
-		const nextGuide = pageGuide(pathname)
-		if (walkerEnabled && !suppressed) {
-			triggerGesture(pathname === '/' ? 'wave' : 'nod', 'happy', 1.3, 0.8)
-			showBubble(nextGuide.greeting, 3200)
+		setMessage(null)
+		let frame = 0
+		const greet = () => {
+			if (!walkerEnabled || suppressed || !claimVisitorGreeting()) return
+			const visit = recordVisitorSession()
+			const script = buildZenbotGreeting({ ...visit, visitCount: visit.memory.visitCount, hour: new Date().getHours(), currentPath: pathname })
+			rememberVisitedPage(pathname, currentReadingTitle())
+			for (const step of script.steps) {
+				greetingTimers.current.push(setTimeout(() => {
+					triggerGesture(step.motion, step.face, step.holdMs / 1000, 1.2)
+					simRef.current.faceUntil = performance.now() / 1000 + step.holdMs / 1000
+					showBubble(step.text, step.holdMs, step.links)
+				}, step.delayMs))
+			}
 		}
-	}, [pathname, showBubble, suppressed, triggerGesture, walkerEnabled])
+		const ready = () => { cancelAnimationFrame(frame); frame = requestAnimationFrame(greet) }
+		if (document.documentElement.classList.contains('grid-revealed')) ready()
+		window.addEventListener('grid:revealed', ready)
+		return () => { cancelAnimationFrame(frame); cancelGreeting(); window.removeEventListener('grid:revealed', ready) }
+	}, [pathname, showBubble, suppressed, triggerGesture, walkerEnabled, cancelGreeting])
+	useEffect(() => {
+		const remember = () => { if (hasGreetedVisitor()) rememberVisitedPage(pathname, currentReadingTitle()) }
+		const frame = requestAnimationFrame(remember)
+		window.addEventListener('pagehide', remember)
+		return () => { cancelAnimationFrame(frame); window.removeEventListener('pagehide', remember) }
+	}, [pathname])
 
 	// Support ?chat=1 from /assistant redirect
 	useEffect(() => {
@@ -251,8 +285,9 @@ export function FloatingCompanion() {
 			const action = s.gesture ? companionAction(s.gesture.kind, nowSec - s.gesture.startedAt) : null
 			if (s.gesture && !action) {
 				s.gesture = null
-				s.face = 'neutral'
+				if (nowSec >= s.faceUntil) s.face = 'neutral'
 			}
+			if (!s.gesture && nowSec >= s.faceUntil) s.face = 'neutral'
 			const moving = shouldRoam(nowSec, s.lastContactAt, Boolean(action), reducedMotion.matches)
 			const nextMode = moving ? 'walk' : 'idle'
 			if (s.mode !== nextMode) {
@@ -351,6 +386,7 @@ export function FloatingCompanion() {
 
 	const switchSkin = useCallback(
 		(nextSkin: string) => {
+			cancelGreeting()
 			setSkinId(nextSkin)
 			try {
 				window.localStorage.setItem(ZENBOT_SKIN_KEY, nextSkin)
@@ -361,10 +397,11 @@ export function FloatingCompanion() {
 			void figureRef.current?.setSkin?.(nextSkin)
 			triggerGesture('spin', 'happy', 0.8, 0)
 		},
-		[triggerGesture]
+		[triggerGesture, cancelGreeting]
 	)
 
 	function choose(choice: GuideChoice) {
+		cancelGreeting()
 		setSelection({ pathname, choiceId: choice.id })
 		play(ZENBOT_CHIRP)
 		const mapped = mapGuideMotion(choice.motion)
@@ -374,6 +411,7 @@ export function FloatingCompanion() {
 
 	useEffect(() => {
 		const other = (event: Event) => {
+			cancelGreeting()
 			if ((event as CustomEvent<string>).detail !== 'companion') {
 				closeChat()
 				setStyleOpen(false)
@@ -382,7 +420,7 @@ export function FloatingCompanion() {
 		}
 		window.addEventListener('zenbot:panel', other)
 		return () => window.removeEventListener('zenbot:panel', other)
-	}, [closeChat])
+	}, [closeChat, cancelGreeting])
 
 	if (!mounted) return null
 	return (
@@ -390,7 +428,7 @@ export function FloatingCompanion() {
 			{/* Bottom-roaming Zenbot companion */}
 			{walkerEnabled && !suppressed && (
 				<div ref={walkerRef} id='zenbot-walker' className={'zenbot-walker' + (open ? ' is-chat-open' : '')}>
-					{message && <CompanionBubble key={message.id} message={message} onHeight={setBubbleHeight} onClose={() => setMessage(null)} />}
+					{message && <CompanionBubble key={message.id} message={message} onHeight={setBubbleHeight} onClose={() => { cancelGreeting(); setMessage(null) }} />}
 					<span className='zenbot-walker-flip' aria-hidden='true'>
 						{!fallbackMode ? (
 							<svg className='zenbot-walker-svg' viewBox='-28 -72 312 348' aria-hidden='true'>
@@ -411,6 +449,7 @@ export function FloatingCompanion() {
 							simRef.current.lastContactAt = performance.now() / 1000
 						}}
 						onPointerDown={() => {
+							cancelGreeting()
 							simRef.current.lastContactAt = performance.now() / 1000
 						}}
 						onMouseEnter={() => {

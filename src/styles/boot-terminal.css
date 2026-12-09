@@ -1,0 +1,246 @@
+.boot-terminal {
+	position: fixed;
+	inset: 0;
+	z-index: 9999;
+	padding: 14px;
+	background: #05070c;
+	display: flex;
+	flex-direction: column;
+	transform: translateY(0);
+	transition: transform 460ms cubic-bezier(0.16, 1, 0.3, 1);
+	font-family: ui-monospace, 'JetBrains Mono', 'Cascadia Code', Consolas, monospace;
+	cursor: pointer;
+}
+
+.boot-terminal.is-closing {
+	transform: translateY(100%);
+	pointer-events: none;
+}
+
+.boot-screen {
+	position: relative;
+	flex: 1;
+	min-height: 0;
+	display: flex;
+	flex-direction: column;
+	background: #080b11;
+	border: 1px solid rgba(230, 57, 70, 0.34);
+	border-radius: 4px;
+	overflow: hidden;
+	box-shadow:
+		inset 0 0 80px rgba(230, 57, 70, 0.05),
+		0 0 40px rgba(0, 0, 0, 0.7);
+}
+
+.boot-screen::after {
+	content: '';
+	position: absolute;
+	inset: 0;
+	pointer-events: none;
+	background: repeating-linear-gradient(
+		0deg,
+		rgba(255, 255, 255, 0.015) 0px,
+		rgba(255, 255, 255, 0.015) 1px,
+		transparent 1px,
+		transparent 3px
+	);
+}
+
+.boot-header-bar,
+.boot-footer-bar {
+	flex-shrink: 0;
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 12px;
+	padding: 8px 18px;
+	background: #0c1019;
+	font-size: 11px;
+	letter-spacing: 0.08em;
+	color: #8b9bb4;
+}
+
+.boot-header-bar {
+	border-bottom: 1px solid rgba(230, 57, 70, 0.24);
+}
+
+.boot-footer-bar {
+	border-top: 1px solid rgba(230, 57, 70, 0.24);
+	font-size: 10.5px;
+}
+
+.boot-header-title {
+	color: #ff6b77;
+	font-weight: 600;
+}
+
+.boot-skip-btn {
+	min-height: 30px;
+	padding: 4px 12px;
+	border: 1px solid rgba(230, 57, 70, 0.5);
+	border-radius: 3px;
+	background: rgba(230, 57, 70, 0.12);
+	color: #ffd8dd;
+	font: inherit;
+	font-size: 11px;
+	letter-spacing: 0.06em;
+	cursor: pointer;
+	transition: background 140ms ease, border-color 140ms ease;
+}
+
+.boot-skip-btn:hover {
+	background: rgba(230, 57, 70, 0.28);
+	border-color: #ff5a67;
+}
+
+.boot-skip-btn:focus-visible {
+	outline: 2px solid #ff5a67;
+	outline-offset: 2px;
+}
+
+.boot-body {
+	position: relative;
+	flex: 1;
+	min-height: 0;
+	overflow: auto;
+	padding: 24px 28px;
+	color: #cbd5e1;
+	font-size: 13px;
+	line-height: 1.72;
+	text-align: left;
+	text-shadow: 0 0 6px rgba(230, 57, 70, 0.14);
+}
+
+.boot-eyebrow {
+	margin: 0;
+	color: #ff6b77;
+	font-size: 13px;
+	font-weight: 600;
+	letter-spacing: 0.08em;
+}
+
+.boot-system {
+	margin: 2px 0 18px;
+	color: #64748b;
+	font-size: 12px;
+	overflow-wrap: anywhere;
+}
+
+.boot-command {
+	margin: 0 0 16px;
+	color: #f1f5f9;
+	font-size: 13.5px;
+	overflow-wrap: anywhere;
+}
+
+.boot-user {
+	color: #ff5a67;
+	font-weight: 600;
+}
+
+.boot-path {
+	color: #94a3b8;
+}
+
+.boot-log {
+	display: grid;
+	gap: 2px;
+}
+
+.boot-log p {
+	margin: 0;
+	overflow-wrap: anywhere;
+	font-size: 12.5px;
+	line-height: 1.58;
+}
+
+.boot-time {
+	color: #526178;
+}
+
+.boot-log-tag {
+	color: #ff4d5a;
+	font-weight: 600;
+	margin-right: 10px;
+}
+
+.boot-log-tag.is-kernel {
+	color: #64748b;
+	font-weight: 500;
+}
+
+.boot-log-tag.is-info {
+	color: #f87171;
+	font-weight: 500;
+}
+
+.boot-line--kernel {
+	color: #7c8ca3;
+}
+
+.boot-line--section {
+	margin-top: 8px !important;
+	color: #ff8a93;
+	font-weight: 600;
+}
+
+.boot-section-text {
+	letter-spacing: 0.03em;
+}
+
+.boot-line--sub {
+	color: #8ea0b8;
+}
+
+.boot-sub-indent {
+	padding-left: 6px;
+}
+
+.boot-prompt {
+	margin: 14px 0 0;
+	color: #ff8a93;
+	overflow-wrap: anywhere;
+}
+
+.boot-spinner {
+	display: inline-block;
+	color: #ff4d5a;
+	margin-right: 6px;
+}
+
+.boot-cursor {
+	display: inline-block;
+	color: #ff4d5a;
+	animation: boot-blink 0.9s steps(2, start) infinite;
+}
+
+@keyframes boot-blink {
+	to {
+		visibility: hidden;
+	}
+}
+
+@media (max-width: 600px) {
+	.boot-terminal {
+		padding: 8px;
+	}
+	.boot-body {
+		padding: 18px 14px;
+		font-size: 11.5px;
+		line-height: 1.65;
+	}
+	.boot-header-bar,
+	.boot-footer-bar {
+		padding: 7px 12px;
+		font-size: 9.5px;
+	}
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.boot-terminal {
+		transition: none;
+	}
+	.boot-cursor {
+		animation: none;
+	}
+}

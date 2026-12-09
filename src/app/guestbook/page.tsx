@@ -2,13 +2,17 @@
 
 import './guestbook.css'
 
-import { useEffect } from 'react'
+import { useEffect, useRef } from 'react'
+import Link from 'next/link'
 import { ArrowUpRight, Github, Mail, ShieldCheck } from 'lucide-react'
 import { GiscusGuestbook } from '@/components/giscus-guestbook'
 import { GUESTBOOK_DISCUSSIONS_URL, GUESTBOOK_REPOSITORY_URL } from '@/config/guestbook'
 import { CARD_HOVER, play } from '@/lib/sound'
+import { useButtonTick } from '@/hooks/use-button-tick'
 
 export default function GuestbookPage() {
+	const notes = useRef<HTMLElement>(null)
+	useButtonTick(notes)
 	useEffect(() => {
 		document.documentElement.classList.add('guestbook-route')
 		return () => document.documentElement.classList.remove('guestbook-route')
@@ -37,7 +41,13 @@ export default function GuestbookPage() {
 				</div>
 			</section>
 
-			<div className='guestbook-layout'>
+			<section ref={notes} data-button-tick-scope className='guestbook-warm-notes' aria-label='站主与 Zenbot 暖场便签'>
+				<article className='bento-card guestbook-note'><span className='guestbook-note-badge'>AUTHOR</span><h2>17hwliao · 站主置顶</h2><p>欢迎路过打卡！点个 Reaction，或留下今天想聊的一句话。这里的每一声回响，我都会认真看。</p><a href='#guestbook-conversation'>去留言 ↓</a></article>
+				<article className='bento-card guestbook-note'><span className='guestbook-note-badge'>ZENBOT</span><h2>Zenbot · 19 分件小站向导</h2><p>才、才没有一直等你呢！看到底部漫步的小人了吗？点我聊聊，还能给我换 7 套配色。窄屏也可从向导入口找到我。</p><Link href='/assistant'>找 Zenbot 聊聊 →</Link></article>
+				<article className='bento-card guestbook-note'><span className='guestbook-note-badge'>AUTHOR</span><h2>17hwliao · 项目与技术交流</h2><p>Zamap、Zenbot、AI Help Chat、zelife、Zenix……欢迎聊使用体验、技术实现，或者提一个让我眼前一亮的建议。</p><Link href='/projects'>看看正在做什么 →</Link></article>
+				<article className='bento-card guestbook-note'><span className='guestbook-note-badge'>ZENBOT</span><h2>Zenbot · 小站探索指南</h2><p>试试 Ctrl + K 搜索，再找个舒服的节奏。想专注或发会儿呆？这两个地方留给你。</p><div><Link href='/clock'>STW 专注台 →</Link><Link href='/stw'>旋转地球 →</Link></div></article>
+			</section>
+			<div id='guestbook-conversation' className='guestbook-layout'>
 				<GiscusGuestbook />
 
 				<aside className='guestbook-aside' aria-label='留言集说明'>
