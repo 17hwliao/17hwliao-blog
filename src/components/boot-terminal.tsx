@@ -89,10 +89,16 @@ export function BootTerminal({ onComplete }: { onComplete: () => void }) {
 	const skipRef = useRef<HTMLButtonElement>(null)
 
 	useEffect(() => {
+		if (typeof document !== 'undefined' && document.documentElement?.dataset) {
+			delete document.documentElement.dataset.bootPending
+		}
 		let finished = false
 		let linesDone = false
+		const hasDom = typeof document !== 'undefined' && typeof document.getElementById === 'function'
 		let pageLoaded = typeof document === 'undefined' || document.readyState === 'complete'
 		let fontsLoaded = typeof document === 'undefined' || !('fonts' in document)
+		let rigReady = !hasDom || document.documentElement?.dataset?.zenbotRigReady === '1'
+		let turntableReady = !hasDom || !document.getElementById('zenbot-spin-area') || document.documentElement?.dataset?.zenbotTurntableReady === '1'
 		let readyTriggered = false
 
 		const startedAt = performance.now()
@@ -119,7 +125,7 @@ export function BootTerminal({ onComplete }: { onComplete: () => void }) {
 		finishRef.current = complete
 
 		const maybeFinish = () => {
-			if (finished || readyTriggered || !linesDone || !pageLoaded || !fontsLoaded) return
+			if (finished || readyTriggered || !linesDone || !pageLoaded || !fontsLoaded || !rigReady || !turntableReady) return
 			readyTriggered = true
 			setEntries(prev => [
 				...prev,
@@ -127,7 +133,7 @@ export function BootTerminal({ onComplete }: { onComplete: () => void }) {
 					time: formatElapsed(),
 					kind: 'ok',
 					tag: ' OK ',
-					text: 'Reached target Graphical Bento Session — all viewport assets & fonts ready.'
+					text: 'Reached target Graphical Bento Session — Zenbot rig, turntable & fonts ready.'
 				}
 			])
 			setReadyReached(true)
@@ -138,8 +144,22 @@ export function BootTerminal({ onComplete }: { onComplete: () => void }) {
 			pageLoaded = true
 			maybeFinish()
 		}
+		const onRigReady = () => {
+			rigReady = true
+			maybeFinish()
+		}
+		const onTurntableReady = () => {
+			turntableReady = true
+			maybeFinish()
+		}
 		if (!pageLoaded) {
 			window.addEventListener('load', onLoad, { once: true })
+		}
+		if (!rigReady) {
+			window.addEventListener('zenbot:rig-ready', onRigReady, { once: true })
+		}
+		if (!turntableReady) {
+			window.addEventListener('zenbot:turntable-ready', onTurntableReady, { once: true })
 		}
 		if (!fontsLoaded && document.fonts?.ready) {
 			void document.fonts.ready
@@ -178,7 +198,7 @@ export function BootTerminal({ onComplete }: { onComplete: () => void }) {
 		})
 
 		// Hard watchdog so slow external assets never trap the user
-		timers.push(setTimeout(complete, 7000))
+		timers.push(setTimeout(complete, 9500))
 
 		const onKey = (event: KeyboardEvent) => {
 			if (isBootSkipKey(event.key)) {
@@ -203,6 +223,8 @@ export function BootTerminal({ onComplete }: { onComplete: () => void }) {
 			timers.forEach(clearTimeout)
 			clearInterval(spinTimer)
 			window.removeEventListener('load', onLoad)
+			window.removeEventListener('zenbot:rig-ready', onRigReady)
+			window.removeEventListener('zenbot:turntable-ready', onTurntableReady)
 			window.removeEventListener('keydown', onKey, true)
 			reduced.removeEventListener('change', onPreference)
 			backgrounds.forEach((node, index) => {
@@ -276,7 +298,7 @@ export function BootTerminal({ onComplete }: { onComplete: () => void }) {
 							</>
 						) : waitingAssets ? (
 							<>
-								<span className='boot-spinner'>{SPINNER[spinnerIdx]}</span> waiting for viewport assets &amp; web fonts...
+								<span className='boot-spinner'>{SPINNER[spinnerIdx]}</span> waiting for Zenbot rig, turntable &amp; web fonts...
 							</>
 						) : (
 							<>

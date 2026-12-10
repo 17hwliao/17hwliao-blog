@@ -257,7 +257,18 @@ export function FloatingCompanion() {
 
 	// Mount WebGL Zenbot figure & bottom roam loop
 	useEffect(() => {
-		if (suppressed || !walkerEnabled) return
+		const markZenbotRigReady = () => {
+			if (typeof document !== 'undefined' && document.documentElement?.dataset) {
+				document.documentElement.dataset.zenbotRigReady = '1'
+			}
+			if (typeof window !== 'undefined' && typeof window.dispatchEvent === 'function' && typeof Event === 'function') {
+				window.dispatchEvent(new Event('zenbot:rig-ready'))
+			}
+		}
+		if (suppressed || !walkerEnabled) {
+			if (mounted) markZenbotRigReady()
+			return
+		}
 		const petG = petGRef.current
 		const walker = walkerRef.current
 		if (!petG || !walker) return
@@ -367,9 +378,13 @@ export function FloatingCompanion() {
 				figure = mounted
 				figureRef.current = mounted
 				setFallbackMode(false)
+				markZenbotRigReady()
 			})
 			.catch(() => {
-				if (!cancelled) setFallbackMode(true)
+				if (!cancelled) {
+					setFallbackMode(true)
+					markZenbotRigReady()
+				}
 			})
 
 		raf = requestAnimationFrame(tick)

@@ -172,3 +172,26 @@
 		animation: heartbeat-frame 0.8s ease-in-out;
 	}
 }
+
+/* Pre-paint terminal backdrop while React hydrates BootTerminal (prevents 1-frame homepage flash) */
+html[data-boot-pending='1'] {
+	overflow: hidden;
+}
+
+html[data-boot-pending='1']::before {
+	content: '17HWLIAO // NEON LINUX CONSOLE · TTY1\AInitializing kernel & mounting workspace...';
+	white-space: pre-wrap;
+	position: fixed;
+	inset: 0;
+	z-index: 99990;
+	padding: 20px 24px;
+	background:
+		repeating-linear-gradient(0deg, rgba(255, 255, 255, 0.018) 0 1px, transparent 1px 3px),
+		#080b11;
+	color: rgba(230, 57, 70, 0.88);
+	font-family: ui-monospace, 'Cascadia Mono', 'JetBrains Mono', Consolas, monospace;
+	font-size: 13px;
+	line-height: 1.75;
+	letter-spacing: 0.04em;
+	pointer-events: all;
+}

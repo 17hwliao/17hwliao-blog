@@ -1,10 +1,11 @@
 import { siteFavicon } from '@/config/brand-assets'
-import { themeBootstrap } from '@/features/appearance/theme-model'
+import { bootBootstrap, themeBootstrap } from '@/features/appearance/theme-model'
 
 export default function Head() {
 	return (
 		<head>
 			<script dangerouslySetInnerHTML={{ __html: themeBootstrap }} />
+			<script dangerouslySetInnerHTML={{ __html: bootBootstrap }} />
 			<meta name='color-scheme' content='light dark' />
 			<link rel='manifest' href='/manifest.json' />
 

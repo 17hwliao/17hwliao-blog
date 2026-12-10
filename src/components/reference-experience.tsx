@@ -38,6 +38,7 @@ export function ReferenceExperience() {
 	const [bootVisible, setBootVisible] = useState(false)
 	const completeBoot = useCallback(() => {
 		markBootComplete()
+		delete document.documentElement.dataset.bootPending
 		setBootVisible(false)
 		window.dispatchEvent(new Event('grid:reveal-start'))
 		document.documentElement.classList.add('grid-revealed')
@@ -144,10 +145,8 @@ export function ReferenceExperience() {
 		}
 		build()
 		theme()
-		const initialFrame = requestAnimationFrame(() => {
-			if (shouldRunBootTerminal({ reducedMotion: reduced.matches, alreadyBooted: hasBootedThisSession() })) setBootVisible(true)
-			else completeBoot()
-		})
+		if (shouldRunBootTerminal({ reducedMotion: reduced.matches, alreadyBooted: hasBootedThisSession() })) setBootVisible(true)
+		else completeBoot()
 		const navigate = async (href: string) => {
 			if (navigating) return
 			const target = new URL(href, location.href)
@@ -217,7 +216,6 @@ export function ReferenceExperience() {
 		window.addEventListener('resize', resize)
 		return () => {
 			disposed = true
-			cancelAnimationFrame(initialFrame)
 			cancelRunning()
 			window.removeEventListener('popstate', pop)
 			controller.current = null

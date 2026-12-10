@@ -24,16 +24,25 @@ export function ZenbotTurntable() {
 			sprite.style.backgroundPosition = spriteCellPosition(frame)
 			sprite.dataset.frame = String(frame)
 		}
+		const markTurntableReady = () => {
+			if (typeof document !== 'undefined' && document.documentElement?.dataset) {
+				document.documentElement.dataset.zenbotTurntableReady = '1'
+			}
+			if (typeof window !== 'undefined' && typeof window.dispatchEvent === 'function' && typeof Event === 'function') {
+				window.dispatchEvent(new Event('zenbot:turntable-ready'))
+			}
+		}
 		const image = new Image()
 		image.onload = async () => {
-			try { await image.decode() } catch { if (!cancelled) setStatus('error'); return }
+			try { await image.decode() } catch { if (!cancelled) { setStatus('error'); markTurntableReady() } return }
 			if (cancelled) return
 			loaded = true
 			showFrame(0)
 			sprite.dataset.spriteReady = 'true'
 			setStatus('ready')
+			markTurntableReady()
 		}
-		image.onerror = () => { if (!cancelled) setStatus('error') }
+		image.onerror = () => { if (!cancelled) { setStatus('error'); markTurntableReady() } }
 		image.src = ZENBOT_SPRITE.atlas
 		const tick = (now: number) => {
 			if (cancelled) return

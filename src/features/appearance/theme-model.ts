@@ -54,3 +54,7 @@ export function parseBentoBorder(value: string | null): BentoBorderMode {
 // Fixed entry appearance matching the chosen preset: cached choices and OS theme cannot override it.
 // Manual appearance changes apply only to the current page session.
 export const themeBootstrap = `(()=>{const r=document.documentElement;r.dataset.themePreference='${DEFAULT_THEME}';r.dataset.theme='${DEFAULT_THEME}';r.dataset.bentoStyle='${DEFAULT_BENTO_STYLE}';r.dataset.bentoAccent='${DEFAULT_BENTO_ACCENT}';r.dataset.bentoBorder='${DEFAULT_BENTO_BORDER}'})()`
+
+// Pre-paint boot cover flag: synchronously hides initial HTML before first paint
+// when the session boot terminal is going to run, preventing a 1-frame homepage flash.
+export const bootBootstrap = `(()=>{try{if(!window.matchMedia('(prefers-reduced-motion: reduce)').matches&&window.sessionStorage.getItem('17hwliao-boot-seen-v1')!=='1'){document.documentElement.dataset.bootPending='1'}}catch{}})()`
