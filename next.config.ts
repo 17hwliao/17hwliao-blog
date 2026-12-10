@@ -1,5 +1,4 @@
 import { NextConfig } from 'next'
-import { codeInspectorPlugin } from 'code-inspector-plugin'
 
 const nextConfig: NextConfig = {
 	devIndicators: false,
@@ -29,6 +28,19 @@ const nextConfig: NextConfig = {
 		})
 
 		return config
+	},
+
+	async headers() {
+		return [
+			{
+				source: '/(.*)',
+				headers: [
+					{ key: 'X-Content-Type-Options', value: 'nosniff' },
+					{ key: 'Referrer-Policy', value: 'strict-origin-when-cross-origin' },
+					{ key: 'X-Frame-Options', value: 'SAMEORIGIN' }
+				]
+			}
+		]
 	},
 
 	async redirects() {

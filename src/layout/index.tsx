@@ -25,7 +25,7 @@ export default function Layout({ children }: PropsWithChildren) {
 	const pathname = usePathname()
 	const isHome = pathname === '/'
 	useEffect(() => {
-		document.title = siteContent.meta.title
+		if (isHome) document.title = siteContent.meta.title
 		const handleKey = (event: KeyboardEvent) => {
 			if ((event.ctrlKey || event.metaKey) && ((event.code === 'Comma' && event.shiftKey) || (event.key === ',' && window.location.pathname === '/'))) {
 				event.preventDefault()
@@ -35,7 +35,7 @@ export default function Layout({ children }: PropsWithChildren) {
 		}
 		window.addEventListener('keydown', handleKey)
 		return () => window.removeEventListener('keydown', handleKey)
-	}, [siteContent.meta.title, setConfigDialogOpen])
+	}, [isHome, siteContent.meta.title, setConfigDialogOpen])
 	return (
 		<AppearanceProvider>
 			<MotionConfig reducedMotion='user'>
