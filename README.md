@@ -105,6 +105,6 @@ npm run publish:pages
 
 ## 许可证
 
-本博客源码采用 **GNU GPL v3.0（GPL-3.0-only）**，详见 [LICENSE](LICENSE)。Copyright (c) 2026 17hwliao。沿用代码的必要版权和许可声明保存在 [LICENSES/MIT.txt](LICENSES/MIT.txt)，许可范围见 [NOTICE](NOTICE)。
+本博客自有源码采用 **Apache License 2.0（Apache-2.0）**，详见 [LICENSE](LICENSE)。Copyright (c) 2026 17hwliao。沿用代码的必要版权和许可声明保存在 [LICENSES/MIT.txt](LICENSES/MIT.txt)，许可范围见 [NOTICE](NOTICE)。
 
-文章、图片、音乐和项目展示中的 README、标志与配图不随源码统一改为 GPL v3.0，按各自的权利与许可处理。项目快照的来源、分支、修订及许可信息保存在各项目的 `source.json`。
+文章、图片、音乐和项目展示中的 README、标志与配图按各自的权利与许可处理。项目快照的来源、分支、修订及许可信息保存在各项目的 `source.json`。

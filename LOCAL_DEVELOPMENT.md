@@ -1,6 +1,6 @@
 # 本地开发
 
-17hwliao 个人博客的本地开发与内容配置说明。源码采用 GPL v3.0，详见 `LICENSE`；沿用代码的必要许可声明见 `LICENSES/MIT.txt`。
+17hwliao 个人博客的本地开发与内容配置说明。自有源码采用 Apache-2.0，详见 `LICENSE`；沿用代码的必要许可声明见 `LICENSES/MIT.txt`。
 
 ## 启动
 
